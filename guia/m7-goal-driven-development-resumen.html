@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal-Driven Development — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m6-jev-ahorro-tokens-resumen.html">← m6 Jev y ahorro de tokens</a><a href="../index.html">Índice</a><a href="m8-software-factory-cloud-agents-resumen.html">m8 Software factory →</a></nav>
+
+<h1>Goal-Driven Development: dile cuándo ha terminado</h1>
+<p class="sub">Vídeo «Output vs outcome en IA: los requisitos reales del Goal-Driven Development» y lectura del módulo. La demo de <code>/factory</code> está en <a href="m8-software-factory-cloud-agents-resumen.html">m8</a>.</p>
+
+<div class="tldr">
+<b>Idea:</b> en vez de decirle al agente qué pasos seguir, le das un <b>objetivo verificable</b> (qué se mide, con qué umbral y con qué comando) y el agente itera hasta cumplirlo. El bucle se corta cuando el resultado está validado, no cuando hay código escrito. No sustituye a SDD: la spec dice qué construir y el objetivo dice cuándo está hecho, y lo comprueba el arnés. Hoy solo es viable con objetivos de <b>output</b> (un test, un benchmark), no de <b>outcome</b> (que el negocio mejore).
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Escribir el objetivo con métrica, umbral y comando de comprobación. Por ejemplo: «el listado responde en menos de 200 ms con 10.000 filas, medido con el benchmark del repo»<span class="src v">lectura</span></li>
+<li>Dejar fuera del alcance del agente los tests y la configuración de CI, y verificar con comprobaciones que no pueda modificar<span class="src v">lectura</span></li>
+<li>Fijar por tarea un máximo de intentos, de tiempo y de coste, y que al llegar al límite pare y explique qué probó<span class="src v">lectura</span></li>
+<li>Para objetivos de negocio: dar al agente acceso a las métricas (Mixpanel, Google Analytics, Stripe) y dejar un recordatorio para revisarlas cuando el cambio lleve tiempo en producción. La decisión de si se cumplió es de producto<span class="src v">lectura</span></li>
+<li>Pasar el trabajo por tres puertas antes de que lo mire una persona: tests obligatorios (unitarios y E2E dentro del flujo SDD), revisión adversarial con un subagente distinto durante el apply, y <code>/verify</code> sin aspectos críticos. Después, PR con code review en CodeRabbit o Cursor Bugbot<span class="src v">lectura</span></li>
+<li>Cada tarea en paralelo en su propio git worktree, para que no se pisen<span class="src v">lectura</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Objetivos vagos («que el rendimiento del listado mejore»): el agente no sabe cuándo ha terminado y tú no puedes verificarlo<span class="src v">lectura</span></li>
+<li>Que el agente juzgue su propio trabajo («que los tests pasen» con permiso para editar cualquier archivo): vuelve con todo en verde porque ha tocado la comprobación, y el bug sigue ahí<span class="src v">lectura</span></li>
+<li>Bucles sin límite: diez tareas en la nube y una con un objetivo imposible iteran sin parar, y el gasto se dispara mientras no estás<span class="src v">lectura</span></li>
+<li>Dejar que la IA itere sola sobre un outcome: si la conversión no mejora, el bucle no vuelve a la implementación, vuelve a decidir qué hacer, y eso es una decisión de producto<span class="src v">vídeo</span></li>
+<li>Confiar en que el umbral elegido sea el correcto. Un benchmark de 200 ms con 10.000 filas se puede cumplir con una caché que rompe la consistencia: el objetivo tiene que incluir también lo que no se puede romper<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo / lectura</span> lo dice el vídeo o la lectura del módulo · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Output frente a outcome</h2>
+<div class="card"><table>
+<tr><th></th><th>Output</th><th>Outcome</th></tr>
+<tr><td><b>Qué es</b></td><td>Lo que entregas: código, una PR, una funcionalidad</td><td>Lo que cambia en el negocio por haberlo entregado</td></tr>
+<tr><td><b>Ejemplo</b></td><td>«La página de pago carga en menos de 1,5 s en el test de rendimiento»</td><td>«Convertimos más en el carrito»</td></tr>
+<tr><td><b>Quién lo comprueba</b></td><td>Un comando o un test, en minutos</td><td>Datos de usuarios reales, en días o semanas</td></tr>
+</table>
+<p style="margin:10px 0 0">El outcome no cierra el bucle el mismo día por tres razones. El agente normalmente no tiene acceso a los datos. Aunque los tenga, no existen al acabar el desarrollo: hacen falta entre 15 días y un mes de uso. Y si la métrica no mejora, no se repite la implementación: hay que decidir otra cosa (un banner, una carga más rápida, otro método de pago). <b>El criterio humano sigue definiendo qué hay que conseguir; el agente puede proponer alternativas.</b></p></div>
+
+<h2>El bucle</h2>
+<div class="grid g2">
+<div class="card"><h3>Spec-driven</h3>Describes qué construir → el agente sigue la spec → <b>lo compruebas tú</b>.</div>
+<div class="card"><h3>Goal-driven</h3>Fijas un objetivo verificable → el agente itera hasta cumplirlo → <b>lo comprueba el arnés</b>.</div>
+</div>
+<div class="flow" style="flex-direction:column;margin-top:14px">
+<div class="step"><b>1. Defines el objetivo y cómo se comprueba</b>Métrica, umbral, comando y límites de intentos, tiempo y coste</div>
+<div class="step"><b>2. El agente implementa</b>Sobre la spec de SDD</div>
+<div class="step"><b>3. Ejecuta la comprobación</b>Tests, <code>/verify</code> y los criterios del objetivo<span class="gate">→ si falla, corrige y repite</span></div>
+<div class="step"><b>4. Si pasa, se detiene y entrega</b>PR con code review automática</div>
+<div class="step"><b>5. Tras el lanzamiento, producto decide</b>Si se cumplió el objetivo de negocio</div>
+</div>
+
+<h2>Software factory: varios objetivos en paralelo</h2>
+<div class="card">
+<p>Es lo más parecido a GDD que usa LIDR hoy. Con la skill <code>/factory</code>, el agente trabaja tareas de Jira hasta que pasan la verificación:</p>
+<ol>
+<li><b>Plan bien definido:</b> una versión ajustada de la skill grill-me combinada con enrich-prd.</li>
+<li><b><code>/factory</code>:</b> con jira-tasks coge las tareas en «ready to do»; con jira-bugs, los bugs.</li>
+<li><b>Subagentes por fase:</b> uno por cada fase de OpenSpec y del apply, como mínimo en toda la revisión.</li>
+<li><b>Bucle hasta cumplir:</b> itera hasta pasar los criterios de <code>/verify</code>.</li>
+</ol>
+<p class="mute" style="font-size:13px;margin:0">El bucle no termina mientras <code>/verify</code> marque aspectos críticos; los warnings y las sugerencias no lo bloquean. Con varias tareas a la vez y sin nadie delante, un objetivo vago o sin límite se multiplica.</p>
+</div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>Lo valioso es la honestidad del planteamiento: el «GDD puro» sobre outcomes de negocio no es viable hoy, y lo que funciona es output más validación en bucle. En el fondo es TDD o <i>fitness functions</i> aplicadas al agente, con un nombre nuevo.</li>
+<li>Las tres trampas son las de siempre con optimización automática: <i>specification gaming</i> (el agente cambia la vara de medir) y bucles sin presupuesto. La defensa clave es que la comprobación quede fuera del alcance de escritura del agente. Conviene hacerlo con permisos y no solo con instrucciones (ver la nota sobre permisos en <a href="m5-harness-engineering-5-areas-resumen.html">m5</a>).</li>
+<li>Que «los warnings no bloquean» es razonable para no atascar el bucle, pero en paralelo se acumulan sin que nadie los lea. Hace falta alguien que los revise por lotes.</li>
+<li>Es la versión desatendida de <a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2</a>: mismo reparto de agentes y misma escalera de verificación, ahora con varias tareas a la vez y sin humano en cada paso.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo elegir framework SDD — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m3.2-spec-driven-development-resumen.html">← m3.2 Spec-Driven Development</a><a href="../index.html">Índice</a><a href="m3.4-detallar-tareas-resumen.html">m3.4 Detallar tareas →</a></nav>
+
+<h1>Cómo elegir un framework de SDD</h1>
+
+<div class="tldr">
+<b>Tesis:</b> escribir código, tests y documentación de calidad ya cuesta casi lo mismo que no hacerlo, así que deja de tener sentido escribir tickets mínimos. El ticket pasa a ser un contrato exhaustivo <b>que redacta la IA y revisa una persona</b>, y un framework de SDD no hace más que automatizar ese proceso. El ponente recomienda empezar con OpenSpec. La alternativa es montártelo tú con tres o cuatro comandos encima del contexto de <a href="m3.1-context-engineering-resumen.html">m3.1</a>.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Que cada ticket técnico incluya la definición de terminado (DoD, Definition of Done), los criterios funcionales y no funcionales y los tests esperados, escritos en lenguaje natural, pseudocódigo o Gherkin, cubriendo tanto el caso feliz como la gestión de errores<span class="src v">vídeo</span></li>
+<li>Que la IA redacte el ticket y una persona lo revise, porque el tiempo valioso del ingeniero está ahora en la spec y en la revisión, no en traducir requisitos a código<span class="src v">vídeo</span></li>
+<li>Elegir el framework con cuatro criterios, de más a menos importante: que sea fácil arrancar (que te genere el contexto si aún no lo tienes), que separe bien el contexto (estándares, specs de tareas y cambios en sitios distintos, y archive lo terminado), que gestione cambios incrementales sobre features existentes y, por último, que se integre con tu IDE<span class="src v">vídeo</span></li>
+<li>Configurar solo los roles que de verdad usas, por ejemplo analista, arquitecto y desarrollador de backend y de frontend; según el ponente, con backend y frontend ya cubres el 90% de las tareas<span class="src v">vídeo</span></li>
+<li>Conectar los MCPs que use el equipo (Jira con <a href="https://github.com/sooperset/mcp-atlassian">mcp-atlassian</a>, Figma con <a href="https://github.com/glips/figma-context-mcp">Framelink</a>, Slack, Playwright o emuladores móviles) para que el agente cierre el ciclo completo con las mismas herramientas que vosotros<span class="src v">vídeo</span></li>
+<li>Dar al agente los permisos mínimos en los MCPs que escriben (Jira, Slack, Git) y pedir aprobación humana para cualquier acción que vea otra gente<span class="src c">crítica</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Dejar en tu cabeza o en Confluence lo que «sabes» que hay que hacer, como actualizar el OpenAPI al añadir un endpoint, porque se acaba olvidando y la IA nunca lo ve<span class="src v">vídeo</span></li>
+<li>Empezar con BMAD, que trae decenas de agentes y un flujo complejo; en la mayoría de los casos es matar moscas a cañonazos<span class="src v">vídeo</span></li>
+<li>Usar Spec Kit en un proyecto brownfield, porque su estructura de ficheros y su forma de gestionar cambios están pensadas para proyectos que empiezan de cero<span class="src v">vídeo</span></li>
+<li>Montarte tu propio sistema sin mirar antes los frameworks, porque te pierdes las buenas prácticas que ya incorporan y que su comunidad sigue mejorando<span class="src v">vídeo</span></li>
+<li><b>Aprobar contratos de 50 páginas sin leerlos:</b> diez tickets de 50 páginas en una planning de tres horas no se revisan, se aprueban sin leer. Limita su tamaño o revisa a fondo solo las partes de más riesgo<span class="src c">crítica</span></li>
+<li>Creer que los tests salen gratis: generarlos es barato, pero mantenerlos, lidiar con E2E inestables y pagar el tiempo de CI no lo es. Pide pocos tests y que aporten, en vez de cobertura a cualquier precio<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el ponente · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Opciones</h2>
+<div class="card"><table>
+<tr><th>Opción</th><th>Veredicto del ponente</th></tr>
+<tr><td><b><a href="https://github.com/Fission-AI/OpenSpec" style="color:inherit">OpenSpec ↗</a></b> <span class="tag t-ok" style="margin:0 0 0 4px">recomendado</span></td><td>Sirve tanto para proyectos nuevos como para existentes y añade poca complejidad al arrancar. Si con el tiempo se te queda corto, puedes pasar a BMAD</td></tr>
+<tr><td><b>Spec Kit</b></td><td>Fácil de empezar y con una filosofía bien explicada, pero pensado para proyectos que empiezan de cero</td></tr>
+<tr><td><b>BMAD</b></td><td>Muy potente y personalizable, pero demasiado complejo para empezar: decenas de agentes, muchas carpetas y un funcionamiento interno difícil de entender</td></tr>
+<tr><td><b>Hecho a medida</b> (p. ej. <code>ai-specs</code> de LIDR)</td><td>Más adaptable, porque son tres o cuatro comandos encima de tu contexto, pero no tiene las buenas prácticas ni el ritmo de mejora de los frameworks. Es la opción ligera</td></tr>
+</table>
+<p class="mute" style="font-size:13px;margin:10px 0 0">Todo esto vale para cualquier copiloto (Cursor, Copilot, Claude Code, Codex…), porque lo que importa no es la herramienta sino cómo configuras <b>las reglas, los comandos personalizados, los subagentes y los MCPs</b>.</p></div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>Si redactar specs y tests ya no cuesta casi nada, el cuello de botella pasa a ser la atención de quien revisa, y el vídeo no llega a esa conclusión. Exhaustivo no es lo mismo que largo.</li>
+<li>Los cuatro criterios de elección son razonables, pero a un equipo le falta uno importante: <b>poder dejar el framework sin dolor</b>. Comprueba que los artefactos sean Markdown plano dentro del repo y que podrías abandonar la herramienta sin reescribir las specs.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

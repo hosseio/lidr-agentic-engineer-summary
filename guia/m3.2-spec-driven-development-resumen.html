@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spec-Driven Development — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m3.1-context-engineering-resumen.html">← m3.1 Context Engineering</a><a href="../index.html">Índice</a><a href="m3.3-elegir-framework-sdd-resumen.html">m3.3 Elegir framework SDD →</a></nav>
+
+<h1>Spec-Driven Development: la especificación como contrato</h1>
+<p class="sub">Vídeo «El contrato obligatorio para programar con IA: Spec-Driven Development».</p>
+
+<div class="tldr">
+<b>Tesis:</b> si generar código ya no cuesta casi nada, lo difícil pasa a ser <b>acordar qué se construye y comprobar que se ha construido</b>. El SDD (Spec-Driven Development) pone en el centro una especificación formal y versionada, que sirve de fuente de verdad para diseñar, implementar y validar. Esa spec es además el <b>contrato</b> entre producto y el developer responsable de lo que haga la IA. Sin ella, el código crece sin que nadie pueda rastrear qué se acordó.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Diseñar de forma exhaustiva antes de implementar, con el diseño técnico paso a paso, para que quien lo implemente pueda trabajar sin volver a preguntar<span class="src v">vídeo</span></li>
+<li>Escribir criterios de aceptación con los casos de éxito y de error, tanto funcionales como <b>no funcionales</b> (rendimiento, seguridad, accesibilidad)<span class="src v">vídeo</span></li>
+<li>Indicar qué tests validan cada criterio, porque lo acordado tiene que poder comprobarse<span class="src v">vídeo</span></li>
+<li>Guardar la spec en el repo o en el ticket y actualizarla cada vez que la funcionalidad cambie<span class="src v">vídeo</span></li>
+<li>En brownfield, describir cada cambio como un delta sobre la spec existente e integrarlo en ella al cerrarlo, como hace OpenSpec<span class="src v">vídeo</span></li>
+<li>Asumir la responsabilidad de lo que se genere con la IA, como si lo hubieras escrito tú<span class="src v">vídeo</span></li>
+<li>Convertir en ejecutable todo lo que se pueda de la spec, con OpenAPI o AsyncAPI, contract tests o ejemplos BDD (Behavior-Driven Development), para que se compruebe sola<span class="src c">crítica</span></li>
+<li>Prever cómo volver atrás: si la implementación demuestra que la spec estaba mal, se cambia primero la spec y después el código<span class="src c">crítica</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li><b>Confundir la lista de tareas del chat con SDD:</b> si no queda guardada en ningún sitio, no hay contrato<span class="src v">vídeo</span></li>
+<li>Specs ambiguas o poco concretas, porque la IA se desvía, alucina o da una respuesta genérica<span class="src v">vídeo</span></li>
+<li>Generar código que no puedes validar, porque sin trazabilidad acabas con código incoherente que nadie sabe de dónde sale<span class="src v">vídeo</span></li>
+<li>Usar Spec Kit en un proyecto brownfield, o BMAD si no necesitas tanta complejidad (es la opinión del ponente)<span class="src v">vídeo</span></li>
+<li>Confundir largo con exhaustivo: las specs verbosas que genera la IA cansan al revisor, y revisar pasa a ser el nuevo cuello de botella<span class="src c">crítica</span></li>
+<li>Trabajar en cascada, congelando la spec aunque la implementación demuestre que estaba mal<span class="src c">crítica</span></li>
+<li>Tomar la spec en Markdown como garantía, porque si no hay tests que la comprueben no garantiza nada<span class="src c">crítica</span></li>
+<li>Escribir una spec por funcionalidad sin tener en cuenta lo que cambia entre servicios, como la compatibilidad de contratos, el orden de despliegue o las migraciones<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el ponente · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Definición en tres palabras</h2>
+<div class="formula">
+<span class="p">Exhaustivo</span><span class="op">→</span>
+<span class="p gold">Contrato</span><span class="op">←</span>
+<span class="p">Validable</span>
+</div>
+<p class="mute" style="font-size:13px;margin-top:8px">La IA participa en diseñar, implementar y validar, pero el responsable sigue siendo el developer; por eso el peso está en los tests.</p>
+
+<h2>Recurso: del SDLC clásico al automatizado</h2>
+<div class="grid g2">
+<figure><a href="assets/img/m3.2-sdlc-clasico-vs-automatizado.webp"><img src="assets/img/m3.2-sdlc-clasico-vs-automatizado.webp" alt="Del SDLC clásico al SDLC automatizado"></a></figure>
+<div class="card"><h3>Qué dice la infografía</h3>
+<p>El ciclo de desarrollo (SDLC, Software Development Life Cycle) pasa de 6 fases a 4: <b>análisis y diseño</b>, donde trabaja el humano con la spec; <b>implementación, testing y despliegue</b>, juntos en un solo bloque que hace la IA; <b>testing real y feedback</b>; y <b>entrega y mantenimiento</b>.</p>
+<p><span class="src c" style="margin:0">crítica</span> Al meter el testing en el mismo bloque que la implementación, el autor del código acaba validándose a sí mismo. La verificación tiene que ser independiente: tests que salen de la spec y se escriben antes que el código (el TDD de <a href="m3.1-context-engineering-resumen.html">m3.1</a>), y una revisión humana contra el contrato.</p></div>
+</div>
+
+<h2>Herramientas según el ponente</h2>
+<div class="card"><table>
+<tr><th>Herramienta</th><th>Fuerte en</th><th>Pega según el ponente</th></tr>
+<tr><td><b>Kiro</b></td><td>Fue el primer copiloto con este enfoque: hace preguntas de diseño, guarda en el repo specs completas y autocontenidas, y mantiene el historial</td><td>Poco preparado para evolucionar funcionalidades que ya existen</td></tr>
+<tr><td><b>Spec Kit</b> (GitHub)</td><td>Muy adoptado gracias al alcance de GitHub y VS Code</td><td>Pensado para proyectos que empiezan de cero (greenfield). Su estructura de carpetas y su flujo encajan mal en brownfield</td></tr>
+<tr><td><b>BMAD</b></td><td>Lo cubre todo</td><td>Demasiado complejo</td></tr>
+<tr><td><b><a href="https://github.com/Fission-AI/OpenSpec" style="color:inherit">OpenSpec</a></b> <span class="tag t-ok" style="margin:0 0 0 4px">elegido</span></td><td><b>Brownfield.</b> Trata cada cambio como un <i>delta</i> sobre una funcionalidad existente y, al terminar, lo integra en la spec, que queda reflejando el estado actual</td><td>—</td></tr>
+</table></div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li><b>No es nuevo:</b> ya existían los design docs, los RFC, los ADR (Architecture Decision Records), el enfoque API-first, BDD con Gherkin y Design by Contract. Lo que cambia es quién ejecuta la spec, no la idea. Donde sí acierta es en dónde pone el esfuerzo: si generar código cuesta casi nada, lo escaso es diseñar y verificar.</li>
+<li>Guardar la spec como estado actual y cada cambio como un delta es la misma idea que las migraciones de BD o el event sourcing, aplicada a los requisitos. Es la mejor idea del vídeo para brownfield, que es casi todo el trabajo real.</li>
+<li>Una spec exhaustiva reduce las alucinaciones, pero no las elimina. La comparativa de herramientas es opinión, sin criterios ni métricas.</li>
+</ul></div>
+
+<h2>Nota aparte · no sale en el vídeo</h2>
+<div class="aside">
+<h3>Cómo lo organiza cada herramienta (según su documentación; compruébalo en la versión que uses)</h3>
+<p><b>OpenSpec:</b> <code>openspec/specs/</code> guarda el estado actual de cada capacidad, y <code>openspec/changes/&lt;cambio&gt;/</code> guarda cada cambio en curso (<code>proposal.md</code>, <code>tasks.md</code>, un <code>design.md</code> opcional y los deltas de la spec, con requisitos marcados como ADDED, MODIFIED o REMOVED). El ciclo es proponer, aplicar y archivar, y al archivar el delta se integra en <code>specs/</code>.</p>
+<p><b>Spec Kit:</b> parte de una «constitution» del proyecto y sigue el flujo specify, plan, tasks e implement, con una carpeta por funcionalidad. Por eso tira a greenfield: cada funcionalidad es un documento nuevo, no un delta sobre la anterior.</p>
+<p><b>Kiro:</b> cada spec tiene un <code>requirements.md</code> (requisitos en notación EARS), un <code>design.md</code> y un <code>tasks.md</code>.</p>
+<p><b>Relación con ICM</b> (Interpretable Context Methodology, ver la <a href="m3.1-context-engineering-resumen.html">nota en m3.1</a>): la carpeta de un cambio en OpenSpec es justo lo que ICM llama una etapa con sus resultados en disco, que se pueden editar. Si juntas SDD con el contexto de m3.1, la spec es la entrada de cada tarea y los estándares son las referencias que se cargan.</p>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness Engineering: las 5 áreas clave — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m4.2-demo-multiagente-sdd-resumen.html">← m4.2 Demo multiagente</a><a href="../index.html">Índice</a><a href="m6-jev-ahorro-tokens-resumen.html">m6 Jev y ahorro de tokens →</a></nav>
+
+<h1>Las 5 áreas de un arnés</h1>
+
+<div class="tldr">
+<b>Definición:</b> harness engineering es diseñar e implementar el ciclo de interacción entre un desarrollador y un agente de código para maximizar la calidad, la velocidad y la fiabilidad del software. Un arnés no tiene por qué ser complejo, pero tiene que cubrir cinco áreas: <b>instrucciones, herramientas, entorno, estado y retroalimentación</b>. La quinta es la que hace que el arnés mejore con el uso: cada fallo se traduce en un cambio en alguna de las otras cuatro.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Poner el contexto técnico dentro del repo (estándares, guía de desarrollo e instalación, modelo de datos, API completa) para que el código sea la fuente de verdad. Usar MCPs solo para lo que no cabe ahí o no compensa traer (Jira, Confluence, Notion)<span class="src v">vídeo</span></li>
+<li>Que el agente pueda levantar el entorno entero en local: dependencias y versiones claras, servicios, base de datos e instrucciones para lanzar los tests. Sin esto no puede trabajar de forma autónoma<span class="src v">vídeo</span></li>
+<li>Persistir el estado de la tarea en un fichero (TASKS.md) y en commits, para retomarla si se corta la sesión, si la continúa otro agente o si se reparte entre varios<span class="src v">vídeo</span></li>
+<li>Verificar con lo que ya usa el equipo: lint, build, tests unitarios, e2e con Playwright o Cypress y colecciones de Postman para la API. Solo si pasa se va al commit y a la PR<span class="src v">vídeo</span></li>
+<li>Usar cada fallo para mejorar el arnés: cambiar instrucciones, añadir o quitar herramientas que no aportan, arreglar la configuración del entorno si el agente no pudo levantarlo<span class="src v">vídeo</span></li>
+<li>Convertir en skill todo lo repetible (preparar el commit, auditar el código al terminar) y usar scripts cuando haga falta algo determinista<span class="src v">vídeo</span></li>
+<li>Dejar que la IA actualice la documentación en tu nombre y limitarte a revisar el cambio. Así la fuente de verdad sigue viva<span class="src v">vídeo</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Dejar que el agente explore el código a su aire en cada tarea: cada vez lee archivos distintos y el resultado cambia según quién lo lance y qué día<span class="src v">vídeo</span></li>
+<li>Documentación en una fuente separada del código: se queda obsoleta porque nadie la actualiza<span class="src v">vídeo</span></li>
+<li>Saltar a loops automáticos antes de tener las bases<span class="src v">vídeo</span></li>
+<li>Dar por terminado el trabajo cuando el agente dice que ha terminado, sin que nada lo compruebe. Es como sacar el plato sin que el chef lo pruebe<span class="src v">vídeo</span></li>
+<li>Darle al agente todas las herramientas y MCPs disponibles. En el caso de Vercel que cita el Playbook, quitar el 80% de las herramientas subió la tasa de éxito<span class="src c">Playbook</span></li>
+<li>Olvidar que «herramientas» también son permisos: shell, ficheros y MCPs con escritura son la superficie de riesgo del arnés, y el vídeo no la trata<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el vídeo · <span class="src c" style="margin:0">Playbook / crítica</span> del recurso del módulo o aportación propia</p>
+
+<h2>Las cinco áreas</h2>
+<figure><img src="assets/img/m5-arnes-cocina.jpg" alt="Analogía de la cocina: recetas, cuchillos, fogones, mesa de preparación y pase del plato"><figcaption>La analogía del vídeo: tienes robots en vez de cocineros y, si no les das nada, no saben ni dónde están los cuchillos.</figcaption></figure>
+<div class="card"><table>
+<tr><th>Área</th><th>En la cocina</th><th>En el repo</th><th>Para qué</th></tr>
+<tr><td><b>1. Instrucciones</b></td><td>Libro de recetas</td><td>CLAUDE.md o AGENTS.md y la documentación técnica del proyecto (estándares, modelo de datos, API)</td><td>Saber cómo hacer lo que se pide, igual para todos</td></tr>
+<tr><td><b>2. Herramientas</b></td><td>Cuchillos y utensilios</td><td>Shell, acceso a ficheros, git y MCPs</td><td>Poder actuar y consultar fuentes externas</td></tr>
+<tr><td><b>3. Entorno</b></td><td>Fogones</td><td>Runtime: dependencias, servicios, versiones; cómo levantar todo en local</td><td>Que el agente ejecute y pruebe, no solo escriba</td></tr>
+<tr><td><b>4. Estado</b></td><td>Mesa de preparación</td><td>Progreso en TASKS.md y commits</td><td>Retomar tareas largas y repartir trabajo entre agentes</td></tr>
+<tr><td><b>5. Retroalimentación</b></td><td>El chef prueba el plato antes de sacarlo</td><td>Comprobar resultados: tests, lint, build, e2e</td><td>Decidir si va a commit y PR o hay que corregir, y mejorar el arnés</td></tr>
+</table></div>
+
+<h2>Cómo se ve un arnés básico en la demo</h2>
+<div class="card">
+<ul>
+<li><b>Carpeta <code>docs/</code>:</b> <code>base-standards.md</code>, <code>backend-standards.md</code>, <code>frontend-standards.md</code>, <code>development_guide.md</code> (incluye cómo levantar el entorno), <code>data-model.md</code>, <code>api-spec.yml</code>, guía de documentación y un <code>openspec-tasks-mandatory-steps.md</code>.</li>
+<li><b>Instrucciones base</b> en CLAUDE.md y AGENTS.md, más una carpeta <code>ai-specs</code> y <code>.cursor/</code> con <code>commands</code>, <code>rules</code> y <code>skills</code>: una skill de commit, otra de auditoría de código, y algunos agentes para funciones concretas.</li>
+<li><b>Flujo OpenSpec</b> con <code>tasks.md</code> marcado con <code>[x]</code> y TDD («escribir los tests que fallan, implementar hasta que pasen»). El <code>/opsx-verify</code> final comprueba cada requisito y que existan los informes de cada paso obligatorio: tests unitarios y base de datos, prueba manual con curl, e2e (marcado como no aplica) y documentación actualizada.</li>
+<li><b>Siguiente paso, los loops:</b> que al pedir el commit se lance antes la auditoría, o un loop que haga todo el proceso desde la historia de usuario hasta el commit.</li>
+</ul>
+</div>
+
+<h2>El recurso: <a href="recursos/m5/Playbook_De_Developer_a_AI_Champion_-_Harness_Engineering.pdf">Playbook «De Developer a AI Champion»</a></h2>
+
+<div class="grid g2">
+<div class="card"><h3>Tesis</h3>Usar IA ya no te diferencia. El cuello de botella ha pasado de generar código a verificarlo. Si cada developer adopta la IA a su manera, se produce un «latigazo»: más código, pero más bugs e incidentes. La respuesta es un arnés compartido, que construye y gobierna un AI Champion (pp. 7–22).</div>
+<div class="card"><h3>AI Champion frente a Agentic Engineer</h3>El Agentic Engineer construye el sistema (<a href="m2.1-agentic-engineer-resumen.html">m2.1</a>); el Champion consigue que escale en la organización (<a href="m2.2-ai-champions-resumen.html">m2.2</a>). Suele ser el tech lead. Tiene cuatro frentes: estandarizar el entorno, metodologías compartidas como SDD, el ciclo medir → feedback → mejorar → distribuir, y la gestión del cambio (pp. 22–24).</div>
+</div>
+
+<div class="formula" style="margin-top:14px">
+<span class="p">Context</span><span class="op">→</span><span class="p">Harness</span><span class="op">→</span><span class="p">Loop</span>
+</div>
+<p class="mute" style="font-size:13px;margin-top:-6px">Pirámide del Playbook (pp. 27–30): cada nivel necesita el anterior. El arnés diseña una ejecución; el loop decide cuándo y cuántas veces se lanza. El propio documento dice que «loop» es un concepto emergente y discutido.</p>
+
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">Hashimoto</span><h3>Agent = Model + Harness</h3>El arnés es todo lo que no es el modelo: contexto, herramientas, sandboxes, bucles de feedback, permisos y observabilidad (p. 32).</div>
+<div class="card"><span class="tag t-blue">Böckeler (Thoughtworks)</span><h3>Guías y sensores</h3><b>Guías</b>, antes de ejecutar: AGENTS.md, linters, restricciones de arquitectura, reglas, documentación, scripts. <b>Sensores</b>, después: tests, evals, validación en navegador, otro LLM revisor, análisis estático, logs (pp. 32, 35).</div>
+<div class="card"><span class="tag t-ok">LangChain</span><h3>5 primitivas</h3>Sistema de ficheros (estado duradero), ejecución de código, sandbox, memoria y búsqueda, y gestión del contexto contra el <i>context rot</i> (p. 34).</div>
+</div>
+<p class="mute" style="font-size:13px">Las 5 áreas del vídeo no aparecen tal cual en el Playbook. Son una mezcla de estas tres listas: las guías equivalen a las instrucciones, los sensores a la retroalimentación, y estado y entorno vienen de las primitivas.</p>
+
+<div class="card" style="margin-top:14px"><h3>Plantilla de fichero de contexto (p. 41)</h3>
+<pre class="prompt"># Contexto del proyecto
+Stack: TypeScript + Node.js + PostgreSQL
+Framework: NestJS (módulos domain-driven)
+Tests: Jest, cobertura mínima 80%
+# Convenciones
+- Commits en inglés, conventional commits
+- Sin comentarios inline salvo lógica no obvia
+# Restricciones
+- No modificar el esquema sin migración
+- No instalar dependencias sin aprobación en PR</pre>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>Otras ideas del Playbook que se pueden aplicar</h3><ul>
+<li>Antes de cambiar de modelo, arregla el arnés (p. 33). Casos que cita: Vercel quitó el 80% de las herramientas y pasó del 80% al 100% de éxito con un 37% menos de tokens; LangChain subió del 52,8% al 66,5% en Terminal-Bench 2.0 cambiando solo el arnés.</li>
+<li>Separar quien construye de quien verifica, con subagentes (p. 30), como en <a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2</a>.</li>
+<li>Ahorro de tokens (pp. 40–44): modelo potente para planificar y uno rápido para ejecutar, lo estático primero en CLAUDE.md para aprovechar la caché (los tokens cacheados cuestan un 10% del precio base) y compresores como rtk, codegraph o caveman. Se desarrolla en <a href="m6-jev-ahorro-tokens-resumen.html">m6</a>.</li>
+<li>Frameworks (pp. 37–38): OpenSpec para código existente; Spec Kit, pesado para tareas pequeñas; Superpowers, con TDD estricto pero sin spec revisable; Spec-Boot de LIDR, con una sola fuente de reglas enlazada a <code>.claude</code>, <code>.cursor</code> y <code>.codex</code>. No montes una constitution para un bug de 20 minutos.</li>
+<li>Métricas que propone: adopción, tiempo hasta el merge, variabilidad entre PRs y consumo de tokens como síntoma de diseño (mucho consumo indica contexto ruidoso, demasiadas herramientas o una spec poco clara).</li>
+</ul></div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>Lo más valioso del vídeo es insistir en el entorno local: si el agente no puede levantar el sistema y probarlo, toda la verificación se queda en la revisión humana.</li>
+<li>Faltan permisos y seguridad: qué puede tocar cada herramienta, aislar las credenciales, sandbox y prompt injection a través de MCPs. El Playbook los nombra (p. 32) pero no los desarrolla. Para un equipo de sistemas distribuidos es lo primero que hay que cerrar.</li>
+<li>Falta la observabilidad del propio arnés: saber qué contexto cargó el agente, qué herramientas usó y por qué falló. Sin eso, «mejorar con la retroalimentación» se hace a ojo.</li>
+<li>El Playbook usa los datos de Faros (correlacionales) para justificar el arnés como remedio, pero no aporta ninguna evidencia de que un arnés revierta ese latigazo. Los casos de Stripe, OpenAI, Vercel y LangChain no tienen línea base, ni coste, ni tasa de reverts.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

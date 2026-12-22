@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness engineering y el futuro de programar con IA — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><span class="off">←</span><a href="../index.html">Índice</a><a href="m2.1-agentic-engineer-resumen.html">m2.1 Agentic Engineer →</a></nav>
+
+<h1>El arnés importa más que el modelo</h1>
+<p class="sub">Vídeo «Claude Code, Cursor y el futuro de programar con IA» (entrevista).</p>
+
+<div class="tldr">
+<b>Tesis:</b> hoy cualquier agente (Claude Code, Cursor, Codex) genera código que funciona casi siempre, así que ni el modelo ni la herramienta marcan la diferencia. Lo que la marca es el <b>arnés</b> (<i>harness</i>): todo lo que rodea al modelo, es decir, contexto técnico, convenciones, criterios de aceptación, flujo de trabajo, herramientas, sensores y verificación automática. El error típico es usar el agente para generar código en lugar de usarlo para construir el sistema que genera el código. Generar ya no es el problema; lo difícil es confiar en lo generado.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Pensar en el agente como un modelo con un arnés alrededor (definición de Mitchell Hashimoto) y dedicar el esfuerzo al arnés, que es lo que controlas<span class="src v">vídeo</span></li>
+<li>Escribir de forma explícita lo que hoy es conocimiento implícito: stack, decisiones de arquitectura, convenciones hasta el detalle más pequeño y criterios de aceptación funcionales y no funcionales. La IA no puede seguir lo que no está escrito<span class="src v">vídeo</span></li>
+<li>Cubrir con el arnés todo el ciclo de desarrollo (definición, planificación, desarrollo, verificación, informe y documentación), no solo la parte de programar<span class="src v">vídeo</span></li>
+<li>Que la verificación sea automática y venga con evidencias: el agente ejecuta los tests, prueba los endpoints y levanta el navegador antes de que tú leas una sola línea. Si no, el cuello de botella solo se desplaza a la revisión<span class="src v">vídeo</span></li>
+<li>Cuando el agente falle, corregir el arnés (docs, spec o skill) en lugar de solo el resultado, para que el error no le vuelva a pasar a nadie del equipo<span class="src v">vídeo</span></li>
+<li>Limitar el tamaño de las PR para que una persona o un agente pueda revisarlas con atención (lo hacía el equipo de OpenAI del ejemplo)<span class="src v">vídeo</span></li>
+<li>Un subagente por etapa (diseño, frontend, backend, QA), cada uno solo con los MCPs que necesita, por seguridad y para ahorrar tokens<span class="src v">vídeo</span></li>
+<li>Tratar el arnés como un producto interno, igual que se hace con un equipo de plataforma: tiene responsable, versiones, comunicación al equipo y un nivel común más uno por proyecto<span class="src v">vídeo</span></li>
+<li>Medir antes de creerte más rápido: guarda una línea base del tiempo de revisión, los bugs y el tiempo hasta el merge<span class="src v">informe LIDR</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Usar el agente como un Stack Overflow con esteroides, explicándole cada vez cómo quieres las cosas y verificando a mano<span class="src v">vídeo</span></li>
+<li>Pensar que dar licencias a todo el mundo es «adoptar IA»: sin un sistema común, cada uno trabaja a su manera y la IA multiplica también los errores<span class="src v">vídeo</span></li>
+<li>Un arnés que solo funciona en el repo local de quien lo montó, o que depende de un consultor externo para evolucionar<span class="src v">vídeo</span></li>
+<li>Esperar que esté listo en dos semanas: es una gestión del cambio que afecta a roles como QA, no solo la adopción de una herramienta<span class="src v">vídeo</span></li>
+<li>Fiarte de tu sensación de velocidad: en el ensayo de METR, los desarrolladores creían ir un 20% más rápido y en realidad iban un 19% más lentos<span class="src v">informe LIDR</span></li>
+<li>Tomar las cifras de los casos de clientes como prueba: las da quien vende la formación, sin línea base publicada ni grupo de control<span class="src c">crítica</span></li>
+<li>Creer que llegará un momento en que el arnés lo haya cubierto todo y no queden errores: el código, el equipo y los modelos cambian, y el arnés se mantiene para siempre, igual que los tests<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el entrevistado o el informe del módulo · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Conceptos</h2>
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">Harness engineering</span><h3>Lo que rodea al modelo</h3>Sin arnés tienes un LLM en crudo; con arnés tienes un sistema. Incluye las guías (contexto, reglas, flujo), las herramientas y conectores (MCPs), los sensores que detectan y explican fallos y el bucle de autoverificación. Su objetivo es que el resultado sea predecible, se pueda trazar y funcione seis meses después, no solo hoy.</div>
+<div class="card"><span class="tag t-blue">Agentic engineer</span><h3>Una habilidad, no un rol</h3>Es quien diseña el arnés de forma que escale a todo el equipo, mientras que un desarrollador que usa IA solo se acelera a sí mismo. Según él, se paga entre un 11 y un 15% más. Él mismo lo considera una habilidad que acabará siendo tan estándar como saber usar un IDE.</div>
+<div class="card"><span class="tag t-ok">SDD en una frase</span><h3>Lo mejor de waterfall en un equipo ágil</h3>Un plan exhaustivo y atómico antes de programar, que ahora cuesta minutos porque lo redacta la IA. El tiempo del ingeniero pasa de escribir código a planificar y revisar. (<a href="m3.2-spec-driven-development-resumen.html">m3.2</a>)</div>
+</div>
+
+<h2>Preguntas para evaluar a un equipo (para managers)</h2>
+<div class="card"><ul>
+<li>¿El bucle de feedback funciona solo, o alguien tiene que ir dando órdenes una a una?</li>
+<li>¿El proceso es observable? ¿Se sabe qué hacen los agentes, cuándo fallan y qué contexto han usado?</li>
+<li>¿El flujo valida sus propios resultados, con verificación adaptada a vuestros tests y a vuestra forma de reportarlos?</li>
+<li>¿Escala al resto del equipo, o solo le funciona a quien lo montó?</li>
+<li>¿Lo mantiene el propio equipo, o depende de un experto o de un consultor?</li>
+<li>¿Tiene dos niveles, uno común (p. ej. cobertura mínima del 80%) y otro propio de cada proyecto o stack?</li>
+</ul>
+<p class="mute" style="font-size:13px;margin:10px 0 0">Si alguna respuesta es «no», no hay sistema: hay trucos que cada uno hace a su manera.</p></div>
+
+<h2>Casos que cita</h2>
+<div class="card"><table>
+<tr><th>Caso</th><th>Qué cuenta</th></tr>
+<tr><td>OpenAI</td><td>Tres ingenieros lanzan un producto de 1 millón de líneas sin escribir ninguna a mano, con los mismos modelos que todo el mundo. Usaban blueprints por feature, MCPs propios y un límite de tamaño por PR</td></tr>
+<tr><td>LangChain</td><td>Con el mismo modelo y cambiando solo el arnés (guías, contexto, sensores y bucle de autoverificación), suben 14 puntos en un benchmark de código sobre proyectos reales</td></tr>
+<tr><td>Cliente de seguros (visión por computador)</td><td>+16% de velocidad, −25% de change failure rate, −35% de lead time y −30% de tiempo en code review</td></tr>
+<tr><td>Civitatis (60–70 ingenieros) y otro cliente</td><td>Lo que destaca es la homogeneidad: los agentes se comportan igual sea quien sea quien los use. En el segundo empezaron con BMAD, volvieron atrás a OpenSpec por exceso de ruido y lo personalizaron</td></tr>
+</table></div>
+
+<h2>Los datos del módulo</h2>
+
+<div class="card"><h3><a href="recursos/m1/Futuro_Devs_2027_datos-LtCU54wU6YdYNnxk6jQWOPXvjOGqWz.pdf">Futuro Devs 2027: los datos detrás del cambio</a> <span class="mute" style="font-weight:400;font-size:13px">· LIDR, noviembre de 2026 · cruza siete informes</span></h3>
+<table>
+<tr><th>Dato</th><th>Cifra</th><th>Fuente</th></tr>
+<tr><td>Desarrolladores que usan IA</td><td>83%</td><td>Stack Overflow 2026</td></tr>
+<tr><td>Confían en la IA para decisiones importantes</td><td>6,6% (el 48% confía si puede verificar el resultado con facilidad)</td><td>Stack Overflow 2026</td></tr>
+<tr><td>Código escrito por IA</td><td>6% en 2023, 42% en 2026 y 65% esperado en 2027</td><td>Sonar 2026</td></tr>
+<tr><td>No se fían del todo del código de IA, frente a quienes lo revisan siempre antes del commit</td><td>96% frente a 48%</td><td>Sonar 2026</td></tr>
+<tr><td>Usan IA con cuentas personales, fuera del control de la empresa</td><td>35%</td><td>Sonar 2026</td></tr>
+<tr><td>Dicen que las soluciones de la IA están «casi bien, pero no del todo»</td><td>66% (el 45,2% dice que depurarlas lleva más tiempo)</td><td>Sin fuente en la página; probablemente Stack Overflow</td></tr>
+<tr><td>Más epics por desarrollador, pero más tiempo de revisión</td><td>+66% de epics y +441,5% en la mediana del tiempo en revisión</td><td>Faros 2026</td></tr>
+<tr><td>Rapidez percibida frente a medida</td><td>Creían ir un 20% más rápido; iban un 19% más lentos</td><td>METR 2025 (en 2026 METR advierte que sus datos de seguimiento ya no son fiables)</td></tr>
+<tr><td>La IA amplifica lo que ya hay</td><td>Con estándares, mejora sostenida; sin ellos, bolsas de productividad que se pierden</td><td>DORA 2025</td></tr>
+<tr><td>Salario de las ofertas que piden habilidades de IA</td><td>+28% (unos 18.000 USD al año; solo EE. UU.)</td><td>Lightcast</td></tr>
+<tr><td>Formación y políticas</td><td>Solo el 16% de los hispanohablantes tiene formación formal; solo el 24% de las empresas tiene una política o herramientas aprobadas</td><td>Probablemente Manfred (el informe no lo atribuye en la página)</td></tr>
+</table>
+<p class="mute" style="font-size:13px;margin:10px 0 0">Cierra con tres preguntas: ¿qué parte de lo que genera la IA reviso de verdad antes del commit y cómo lo compruebo?, ¿está documentada mi forma de trabajar con IA?, ¿tengo una línea base para saber si de verdad voy más rápido?</p></div>
+
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3><a href="recursos/m1/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros-3VVJJ1Bzkzvp02gbyPwJXGKuYs66hS.pdf">Faros · AI Engineering Report 2026 «The Acceleration Whiplash»</a></h3>
+<p class="mute" style="font-size:13px;margin:0 0 8px">Marzo de 2026. Dos años de telemetría (tareas, IDE, CI/CD, repositorios e incidentes) de 22.000 desarrolladores y más de 4.000 equipos. Compara, dentro de cada equipo, los trimestres de menor y mayor adopción de IA.</p>
+<p><b>Tesis:</b> la IA ya escribe el código, no solo ayuda. El throughput sube, pero un sistema pensado para el ritmo humano no absorbe ese volumen y la calidad cae en todas las fases posteriores. Según Faros, es un problema de cómo se genera el código, no de cómo se revisa.</p>
+<ul>
+<li>La aceptación de código de IA pasa del 20% al 60%. El 25% de las PRs ya las revisa un agente.</li>
+<li>Tareas por desarrollador +33,7%, pero las PRs son un 51,3% más grandes y tocan un 59,7% más de ficheros.</li>
+<li>Primera revisión +156,6%, incidentes mensuales +57,9%, bugs por PR +28,7% y tickets reabiertos +12,6%.</li>
+<li>Las líneas borradas frente a las añadidas suben un 861%, y los reinicios de trabajo un 13,8%.</li>
+</ul>
+<p><b>Recomendaciones que se pueden aplicar:</b> una política de revisión según el riesgo (humana, de agente o ambas) y ninguna PR sin control; límite de tamaño de PR para los agentes; controles de calidad dentro del entorno del agente (análisis estático, lint, cobertura y TDD, con «hecho» igual a «pasan los tests que hacen de spec»); y <b>convertir cada comentario humano de revisión en una regla del arnés</b>.</p>
+<p class="n" style="font-size:12.5px;color:var(--warn)">Ojo: Faros vende justo la solución que recomienda. Es correlación sin grupo de control, con intervalos enormes (incidentes por PR entre +130% y +350%), métricas sin normalizar por tamaño de PR (lo reconoce el propio informe) y redondeos inflados en el resumen («5X» por +441,5%).</p></div>
+
+<div class="card"><h3><a href="recursos/m1/Engineering_2028_-_Damilah_Report-mnRtKmUZI3BSbcbTnG0ArY5FkVQSVo.pdf">CTO Craft × Damilah · Engineering 2028: Leading Human + AI Teams</a></h3>
+<p class="mute" style="font-size:13px;margin:0 0 8px">Marzo de 2026. Encuesta a 89 líderes técnicos (la mitad CTOs) más 7 entrevistas. El propio informe dice que es descriptivo y no representativo.</p>
+<p><b>Tesis:</b> la IA no reduce plantillas, aumenta la demanda. El ingeniero pasa de programar a orquestar, y el cuello de botella pasa a ser la verificación, la confianza y la gobernanza. Se esperan mejoras moderadas, no un 10x.</p>
+<ul>
+<li>El 92% usa IA, pero solo el 37% de forma extensa. El 68% espera entre un 11 y un 50% más de productividad en 2028.</li>
+<li>Impacto observado: el 49% nota más velocidad, pero <b>solo el 8% nota mejor calidad</b>.</li>
+<li>El 88% espera mantener al humano en el bucle; casi nadie espera autonomía total.</li>
+<li>Principales barreras: gobernanza y regulación (51%), resistencia de las personas (49%) y adopción inconsistente (49%).</li>
+<li>QA y testing es el rol que más se espera que mengüe (60 de 89 encuestados).</li>
+<li>Habla de una «crisis de seniority»: muchos seniors nunca han escrito un RFC, y la seniority pasa a medirse por la capacidad de entender y de comunicar.</li>
+</ul>
+<p><b>Recomendaciones que se pueden aplicar:</b> invertir en definición de requisitos, en arquitectura y en revisar la salida de la IA; medir la carga de verificación además de la velocidad; ganar confianza primero en tareas de poco riesgo; y dar a los agentes los permisos mínimos.</p>
+<p class="n" style="font-size:12.5px;color:var(--warn)">Ojo: son expectativas de 89 directivos que se apuntaron por su cuenta, no mediciones. Damilah vende equipos distribuidos y plataformas multiagente. Hay cifras del texto que no cuadran con sus propios gráficos, y no define qué entiende por productividad.</p></div>
+</div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>La idea central es sólida y la respaldan los datos independientes: Faros muestra más volumen con más incidentes y más revisión, y DORA muestra que la IA amplifica lo que ya existe.</li>
+<li>«El modelo es irrelevante» se contradice en la propia entrevista, porque admite que sin arnés un modelo mejor gana con claridad. Lo justo sería decir que el arnés reduce la diferencia entre modelos y permite usar modelos baratos (Sonnet o Haiku) para tareas atómicas.</li>
+<li>Las cifras no cuadran entre sí: en la entrevista dice que el rol se paga un 11–15% más, y el informe del propio LIDR cita +28% (ofertas de EE. UU.). Las dos son orientativas.</li>
+<li>Los datos de Faros tampoco son tan limpios como los cita el curso: es correlación sin grupo de control y con intervalos muy amplios, y lo publica quien vende la solución. Aun así, el sentido es coherente con DORA y con la encuesta de Damilah (solo el 8% nota mejor calidad), y eso es lo que da peso al argumento.</li>
+<li>Falta lo que cuesta el arnés: mantenerlo, versionarlo y quién responde cuando empeora el resultado. Lo trata como un producto interno, pero sin presupuesto ni métricas propias.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

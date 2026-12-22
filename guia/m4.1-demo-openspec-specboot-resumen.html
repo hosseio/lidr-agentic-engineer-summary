@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo SDD con OpenSpec + Specboot — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m3.4-detallar-tareas-resumen.html">← m3.4 Detallar tareas</a><a href="../index.html">Índice</a><a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2 Demo multiagente →</a></nav>
+
+<h1>Demo 1: flujo completo de SDD con OpenSpec + Specboot</h1>
+
+<div class="tldr">
+<b>Tesis:</b> si el contexto del proyecto ya está escrito y OpenSpec está configurado, desarrollar una feature consiste en ejecutar una serie fija de comandos (<code>/enrich-us → /new + /ff → /apply → /verify → /archive → /commit</code>), sin escribir prompts. El ingeniero dedica su tiempo a los extremos del proceso: al principio refina y revisa la spec, y al final verifica el resultado y revisa la PR. Cuando el agente se equivoca, no basta con corregir esa salida: <b>se corrige la skill</b> para que no vuelva a pasar.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Escribir el contexto técnico por adelantado, en lugar de dejar que <code>openspec init</code> lo deduzca del código: el código no recoge cómo queréis trabajar y la IA puede tomar como modelo la clase con los peores tests<span class="src v">vídeo</span></li>
+<li>Enriquecer la historia con <code>/enrich-us</code> antes de <code>/new</code>: el <code>/new</code> de OpenSpec no llega a ese nivel de detalle<span class="src v">vídeo</span></li>
+<li>Revisar los cuatro artefactos antes de <code>/apply</code>. Sobre todo <code>tasks.md</code>, que es donde está el contrato que se ejecuta<span class="src v">vídeo</span></li>
+<li>Exigir que el agente enseñe la salida real de la consola (tests en rojo y después en verde), no un resumen suyo<span class="src v">vídeo</span></li>
+<li>Ejecutar <code>/verify</code> antes de la revisión humana, para que compruebe la completitud, la corrección y la coherencia de lo construido frente a la spec<span class="src v">vídeo</span></li>
+<li>Cuando el agente malinterpreta algo, <b>corregir la skill o el comando</b> (son Markdown) y no solo el resultado de esa vez<span class="src v">vídeo</span></li>
+<li>Hacer que crear la rama de la feature sea la primera tarea obligatoria, y usar un worktree por tarea si vas a trabajar en paralelo, para que los cambios no se mezclen (Specboot trae la skill <code>using-git-worktrees</code>)<span class="src v">vídeo</span></li>
+<li>Añadir a la spec lo que se descubra durante <code>/apply</code> (tareas o escenarios nuevos), para que siga describiendo lo que de verdad se ha construido<span class="src v">vídeo</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Dejar tareas grandes o vagas en <code>tasks.md</code>, porque casi siempre son la causa de que el agente improvise durante <code>/apply</code><span class="src v">página del módulo</span></li>
+<li>Escribir instrucciones ambiguas en las skills: en la demo, el agente entendió «tests manuales» como «los hace el humano» en lugar de «pruebas no automatizadas que ejecuta él»<span class="src v">vídeo</span></li>
+<li><b>Dar por hechas dependencias sin comprobarlas:</b> la tarea suponía un endpoint de empleados que no existía (daba 404), y no se vio hasta implementar. El enriquecimiento debería contrastar con <code>api-spec.yml</code> cada contrato que presupone<span class="src c">crítica</span></li>
+<li>Tomar <code>/verify</code> como una revisión independiente, cuando lo ejecuta el mismo agente que implementó y, por tanto, se evalúa a sí mismo. Specboot ya añade <code>/adversarial-review</code>, y <a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2</a> usa un agente revisor separado<span class="src c">crítica</span></li>
+<li>Usar un <code>/commit</code> que, si no le indicas lo contrario, hace push y abre la PR. Lo seguro es que publicar sea algo que pides explícitamente<span class="src c">crítica</span></li>
+<li>Asumir que, si la documentación es buena, no hace falta revisar el trabajo paso a paso: así se empieza a aprobar sin leer. El diff y los informes se revisan siempre<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el ponente o la página del módulo · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>El ciclo</h2>
+<div class="grid g2">
+<figure><a href="assets/img/m4-ciclo-openspec-lidr.png"><img src="assets/img/m4-ciclo-openspec-lidr.png" alt="Ciclo de desarrollo OpenSpec LIDR"></a></figure>
+<div class="card"><table>
+<tr><th>Fase</th><th>Comando</th><th>Sale</th></tr>
+<tr><td>Refinar</td><td><code>/enrich-us</code></td><td>Historia con criterios, casos límite y contexto técnico; original y enriquecida guardadas en Jira</td></tr>
+<tr><td>Propuesta</td><td><code>/new</code> + <code>/ff</code> (o <code>/propose</code>)</td><td>proposal, specs, design, tasks</td></tr>
+<tr><td>Aplicar</td><td><code>/apply</code></td><td>Rama, tests, código, docs, informe de tests y tareas marcadas</td></tr>
+<tr><td>Verificar</td><td><code>/verify</code></td><td>Informe de completitud, corrección y coherencia</td></tr>
+<tr><td>Archivar</td><td><code>/archive</code></td><td>El delta pasa a <code>specs/</code> y queda como contexto para la siguiente feature</td></tr>
+<tr><td>PR</td><td><code>/commit</code> + code review</td><td>PR con resumen generado por IA y primera review automática (CodeRabbit, Bugbot)</td></tr>
+</table></div>
+</div>
+
+<h2>Lo que se ve en pantalla</h2>
+<div class="grid g2">
+<div class="card"><h3>Los cuatro artefactos de un cambio</h3>
+<ul>
+<li><b>proposal.md:</b> por qué y qué, desde el punto de vista de producto, y los ficheros afectados</li>
+<li><b>specs/…/spec.md:</b> requisitos y escenarios en formato Given/When/Then</li>
+<li><b>design.md:</b> decisiones con su justificación y las alternativas descartadas (por qué POST, por qué validar en la capa de aplicación y no en el dominio). Funciona como un ADR (Architecture Decision Record) por feature</li>
+<li><b>tasks.md:</b> unas 128 tareas para un formulario. Cada test es una tarea, en orden TDD: rama, tests del validador, validador, service, controller, rutas, verificación con curl y BD, front, E2E, OpenAPI y verificación final de la suite completa y del compilador</li>
+</ul>
+<p class="mute" style="font-size:13px;margin:8px 0 0">En la carpeta del cambio también aparecen informes generados: <code>VERIFICATION_REPORT.md</code>, <code>E2E_TEST_REPORT.md</code>, <code>IMPLEMENTATION_SUMMARY.md</code>, <code>CHANGES_LIST.md</code> y <code>COMMIT_MSG.txt</code>.</p></div>
+<div class="card"><h3>Ejemplo de salida de <code>/verify</code></h3>
+<pre class="prompt">Verification Report: create-interview
+Completeness  128/128 tasks done, 5/5 requirements implemented
+Correctness   5/5 requirements covered; 2 pre-existing test failures
+Coherence     Mostly followed; 1 design deviation noted
+CRITICAL      None
+WARNING       p. ej. "controller doesn't return 400 for non-numeric IDs"</pre></div>
+</div>
+
+<h2>Recursos</h2>
+<div class="card"><ul class="res">
+<li><span class="k">Repo</span><div><a href="https://github.com/LIDR-academy-temp/lidr-specboot">lidr-specboot</a><div class="d">Empaqueta todo el módulo 3 para cualquier proyecto: plantillas de <code>docs/</code> (base, backend, frontend y documentation standards, <code>api-spec.yml</code>, <code>data-model.md</code>), agentes (backend, frontend, product analyst), skills y <code>CLAUDE.md</code>/<code>AGENTS.md</code>/<code>GEMINI.md</code> enlazados por symlinks a una única fuente. Se instala pidiéndole al agente que siga <code>setup-sdd.md</code>, o con <code>npx @lidr/lidr-specboot</code>. Después hay que <b>adaptar <code>docs/</code> al proyecto (obligatorio)</b> y apuntar el <code>config.yaml</code> de OpenSpec a esos docs.</div><div class="n">Las skills que más merece la pena mirar son <code>enrich-us</code>, <code>adversarial-review</code>, <code>using-git-worktrees</code>, <code>code-auditing</code> y <code>mutation-testing</code>. Las plantillas están pensadas para TypeScript, Express, Prisma y React, así que en un proyecto en Go hay que reescribir los standards.</div></div></li>
+<li><span class="k">Repo</span><div><a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a><div class="d">Se inicializa con <code>openspec init</code>, que genera la configuración para cada copiloto que elijas (Claude Code, Cursor…).</div></div></li>
+</ul></div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>Lo más valioso de la demo no es OpenSpec, sino la costumbre de <b>arreglar el proceso cuando falla</b>, editando la skill en lugar del resultado. Es lo que en <a href="m3.1-context-engineering-resumen.html">ICM</a> (Interpretable Context Methodology) se llama «edit the source».</li>
+<li>Con 128 tareas para un formulario, el progreso es fácil de seguir pero la lista es imposible de revisar. Conviene revisar a fondo <code>design.md</code> y los escenarios de la spec, y dejar que el cumplimiento de <code>tasks.md</code> lo comprueben los tests y <code>/verify</code>.</li>
+<li>Hubo que escribir «continúa» varias veces durante <code>/apply</code>. Ese hueco lo cubre un bucle como Ralph Loop (ver <a href="../index.html">recursos del módulo 3</a>), siempre con un límite de iteraciones y criterios de fin que se puedan comprobar.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

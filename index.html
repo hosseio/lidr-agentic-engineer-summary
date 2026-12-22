@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curso IA para devs — resúmenes</title>
+<link rel="stylesheet" href="guia/assets/style.css">
+<script src="guia/assets/theme.js"></script>
+</head>
+<body>
+<main>
+<h1>Resúmenes del curso</h1>
+<p class="sub">Un resumen condensado por vídeo, pensado para releer después de haberlo visto.</p>
+
+<h2>Módulo 1 · El arnés y los datos</h2>
+<ul class="idx">
+<li><span class="num">m1</span><div><a href="guia/m1-harness-engineering-resumen.html">Claude Code, Cursor y el futuro de programar con IA (entrevista)</a><div class="d">Harness engineering · agentic engineer · preguntas para evaluar a un equipo · casos · datos de LIDR, Faros y Damilah</div></div></li>
+</ul>
+
+<h2>Recursos del módulo 1</h2>
+<div class="card"><ul class="res">
+<li><span class="k">PDF</span><div><a href="guia/recursos/m1/Futuro_Devs_2027_datos-LtCU54wU6YdYNnxk6jQWOPXvjOGqWz.pdf">Futuro Devs 2027 (LIDR)</a><div class="d">Resume siete informes en diez páginas. Es lo más rápido de releer.</div></div></li>
+<li><span class="k">PDF</span><div><a href="guia/recursos/m1/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros-3VVJJ1Bzkzvp02gbyPwJXGKuYs66hS.pdf">Faros · The Acceleration Whiplash</a><div class="d">Telemetría real de 22.000 desarrolladores. Es la fuente más sólida, pero la publica quien vende la solución.</div></div></li>
+<li><span class="k">PDF</span><div><a href="guia/recursos/m1/Engineering_2028_-_Damilah_Report-mnRtKmUZI3BSbcbTnG0ArY5FkVQSVo.pdf">CTO Craft × Damilah · Engineering 2028</a><div class="d">Encuesta a 89 CTOs sobre lo que esperan. Sirve para ver cómo piensa la dirección, no como dato de productividad.</div></div></li>
+</ul></div>
+
+<h2>Módulo 2 · El rol Agentic Engineer</h2>
+<p class="mute" style="margin-top:-4px;font-size:13px">De usar un copiloto a delegar en un agente con un objetivo verificable: defines qué hay que conseguir, cómo se comprueba y qué no puede tocar, y revisas que lo haya cumplido.</p>
+<ul class="idx">
+<li><span class="num">m2.1</span><div><a href="guia/m2.1-agentic-engineer-resumen.html">Agentic Engineer: el futuro de los desarrolladores</a><div class="d">El copiloto sugiere, el agente ejecuta · 5 responsabilidades + medir · 4 habilidades · datos de Stanford y Sonar</div></div></li>
+<li><span class="num">m2.2</span><div><a href="guia/m2.2-ai-champions-resumen.html">AI Champions</a><div class="d">3–4 h/semana por champion · ciclo medir → feedback → contexto → distribuir · reunión de 40 min con el CLAUDE.md abierto</div></div></li>
+</ul>
+
+<h2>Módulo 3</h2>
+<ul class="idx">
+<li><span class="num">m3.1</span><div><a href="guia/m3.1-context-engineering-resumen.html">Programa como un Senior con IA usando Context Engineering</a><div class="d">Especificaciones técnicas + flujo de trabajo + contexto compartido y actualizado · prompts de ejemplo · nota sobre ICM</div></div></li>
+<li><span class="num">m3.2</span><div><a href="guia/m3.2-spec-driven-development-resumen.html">El contrato obligatorio para programar con IA: Spec-Driven Development</a><div class="d">Exhaustivo + validable = contrato · spec persistida, no en el chat · Kiro vs Spec Kit vs BMAD vs OpenSpec · deltas en brownfield</div></div></li>
+<li><span class="num">m3.3</span><div><a href="guia/m3.3-elegir-framework-sdd-resumen.html">Cómo elegir el mejor framework de Spec-Driven Development</a><div class="d">El ticket como contrato que redacta la IA · 4 criterios de elección · OpenSpec vs Spec Kit vs BMAD vs hecho a medida · reglas + comandos + subagentes + MCP</div></div></li>
+<li><span class="num">m3.4</span><div><a href="guia/m3.4-detallar-tareas-resumen.html">Cómo detallar tareas para programar con IA</a><div class="d">Tareas atómicas · comando enrich-us (prompt literal) · historia de 1 línea → contrato autocontenido · el ticket como fuente de verdad para la review</div></div></li>
+</ul>
+
+<h2>Recursos del módulo 3</h2>
+<div class="card"><ul class="res">
+<li><span class="k">MCP</span><div><a href="https://github.com/sooperset/mcp-atlassian">MCP Atlassian</a><div class="d">Jira y Confluence para el agente: búsquedas JQL/CQL y leer, crear y actualizar issues y páginas. Funciona con Cloud y con Server/DC. Es el que usa <code>enrich-us</code> en <a href="guia/m3.4-detallar-tareas-resumen.html">m3.4</a>.</div><div class="n">Expone muchas herramientas que escriben. Revisa en su documentación de configuración si permite modo solo lectura o filtrar herramientas antes de dárselo al agente.</div></div></li>
+<li><span class="k">MCP</span><div><a href="https://github.com/glips/figma-context-mcp">Figma Context MCP (Framelink)</a><div class="d">Le pasa al agente el layout y el estilo de un frame de Figma, ya simplificados. Funciona mejor que una captura. Necesita un token personal de Figma (<code>FIGMA_API_KEY</code>).</div></div></li>
+<li><span class="k">Plugin</span><div><a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/ralph-loop">Ralph Loop (antes «Ralph Wiggum») para Claude Code</a><div class="d">Bucle autónomo: un Stop hook impide que Claude termine y le vuelve a pasar el mismo prompt hasta que emite una frase de finalización. Se lanza con <code>/ralph-loop "&lt;prompt&gt;" --completion-promise "DONE" --max-iterations N</code> y se para con <code>/cancel-ralph</code>.</div><div class="n">Pon siempre <code>--max-iterations</code> (por defecto no tiene límite) y criterios de fin que se puedan verificar con tests. Si no, consume tokens sin parar.</div></div></li>
+<li><span class="k">Repo</span><div><a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a><div class="d">El framework de SDD recomendado en <a href="guia/m3.2-spec-driven-development-resumen.html">m3.2</a> y <a href="guia/m3.3-elegir-framework-sdd-resumen.html">m3.3</a>.</div></div></li>
+</ul></div>
+
+<div class="thumbs" style="margin-top:14px">
+<figure><a href="guia/assets/img/m3-guia-prompt-engineering.webp"><img src="guia/assets/img/m3-guia-prompt-engineering.webp" alt="Guía básica de prompt engineering"></a><figcaption><b>Guía básica de prompt engineering.</b> Zero/one/few-shot y las características de un buen prompt. Lo básico; lo aplicado está en los prompts de <a href="guia/m3.1-context-engineering-resumen.html">m3.1</a>.</figcaption></figure>
+<figure><a href="guia/assets/img/m3-10-prompts-ai-product-engineers.webp"><img src="guia/assets/img/m3-10-prompts-ai-product-engineers.webp" alt="10 prompts avanzados para AI product engineers"></a><figcaption><b>10 prompts para devs.</b> Plantillas de una línea, sin contexto ni criterio de éxito. Úsalas como semilla para el meta-prompt de m3.1, no tal cual.</figcaption></figure>
+<figure><a href="guia/assets/img/m3.2-sdlc-clasico-vs-automatizado.webp"><img src="guia/assets/img/m3.2-sdlc-clasico-vs-automatizado.webp" alt="Del SDLC clásico al SDLC automatizado"></a><figcaption><b>Del SDLC clásico al automatizado.</b> Pasa de 6 fases a 4. Comentado en <a href="guia/m3.2-spec-driven-development-resumen.html">m3.2</a>.</figcaption></figure>
+</div>
+
+<h2>Módulo 4 · SDD en dos demos</h2>
+<ul class="idx">
+<li><span class="num">m4.1</span><div><a href="guia/m4.1-demo-openspec-specboot-resumen.html">Demo: flujo completo SDD con OpenSpec + Specboot</a><div class="d">Ciclo de 6 fases con comandos · los 4 artefactos · salida de /verify · arreglar la skill, no el resultado · lidr-specboot</div></div></li>
+<li><span class="num">m4.2</span><div><a href="guia/m4.2-demo-multiagente-sdd-resumen.html">Demo: SDD multiagente en producción</a><div class="d">Refinamiento con decisiones cerradas · contrato de alto nivel · palabras prohibidas · planificador/implementador/revisor · escalera de verificación · comparativa con m4.1</div></div></li>
+</ul>
+
+<h2>Recursos del módulo 4</h2>
+<div class="card"><ul class="res">
+<li><span class="k">Repo</span><div><a href="https://github.com/LIDR-academy-temp/lidr-specboot">lidr-specboot</a><div class="d">Docs, agentes y skills del curso empaquetados para instalarlos encima de OpenSpec. Detalle en <a href="guia/m4.1-demo-openspec-specboot-resumen.html">m4.1</a>.</div></div></li>
+<li><span class="k">Repo</span><div><a href="https://github.com/Fission-AI/OpenSpec">OpenSpec</a></div></li>
+<li><span class="k">Img</span><div><a href="guia/assets/img/m4-ciclo-openspec-lidr.png">Ciclo de desarrollo OpenSpec de LIDR</a><div class="d">Comentada en <a href="guia/m4.1-demo-openspec-specboot-resumen.html">m4.1</a>.</div></div></li>
+</ul></div>
+
+<h2>Módulo 5 · Harness engineering</h2>
+<ul class="idx">
+<li><span class="num">m5</span><div><a href="guia/m5-harness-engineering-5-areas-resumen.html">Harness Engineering: las 5 áreas clave para controlar y guiar a tus agentes</a><div class="d">Instrucciones · herramientas · entorno · estado · retroalimentación · cómo es un arnés básico · resumen del Playbook</div></div></li>
+</ul>
+
+<h2>Recursos del módulo 5</h2>
+<div class="card"><ul class="res">
+<li><span class="k">PDF</span><div><a href="guia/recursos/m5/Playbook_De_Developer_a_AI_Champion_-_Harness_Engineering.pdf">Playbook «De Developer a AI Champion: Harness Engineering»</a><div class="d">Rol del AI Champion, pirámide Context → Harness → Loop, guías y sensores, frameworks y ahorro de tokens. Resumido en <a href="guia/m5-harness-engineering-5-areas-resumen.html">m5</a>; también sirve de lectura para el módulo 2.</div><div class="n">Unas 8 páginas finales son publicidad. Los datos de terceros están bien citados; los de ahorro de tokens los dan los propios repos.</div></div></li>
+</ul></div>
+
+<h2>Módulo 6 · Ahorro de tokens</h2>
+<ul class="idx">
+<li><span class="num">m6</span><div><a href="guia/m6-jev-ahorro-tokens-resumen.html">Triaje de Jira y code review en milisegundos: casos reales con Jev</a><div class="d">Las 4 claves del ahorro · mitos · plugins · Jev: estado + pregunta tipada → probabilidad → umbral en tu código · triaje, pre-vuelo y router de modelos · costes</div></div></li>
+</ul>
+
+<h2>Recursos del módulo 6</h2>
+<div class="card"><ul class="res" id="res-m6">
+<li><span class="k">PDF</span><div><a href="guia/recursos/m6/m6-AI-Maturity-Matrix-12-21-2026_05_06_PM.pdf">Página del módulo «Ahorro de tokens»</a><div class="d">Economía de tokens, mitos, las 4 claves, grafos de código y plugins. El nombre del fichero viene del título de la pestaña; no contiene ninguna matriz de madurez.</div></div></li>
+<li><span class="k">Curso</span><div><a href="guia/recursos/m6/m6-formacion-jev_parte-1-que-es-jev-y-como-se-le-pregunta-GNiWJLZVfn3Y6JGJYrbf7oAVGjxIlc.html">Formación Jev 1</a> · <a href="guia/recursos/m6/m6-formacion-jev_parte-2-de-la-respuesta-a-la-accion-qWyDffuFdXh2HXH8RJuKCZSliuz4KO.html">2</a> · <a href="guia/recursos/m6/m6-formacion-jev_parte-3-jev-en-agentes-coste-y-practica-HtSkwJ1hldBjVuzGDN8nXpjcLi9WyB.html">3</a><div class="d">Qué es y cómo preguntarle · de la respuesta a la acción (cortes y separación) · Jev en agentes, coste y práctica guiada.</div></div></li>
+<li><span class="k">Repo</span><div><a href="https://github.com/rtk-ai/rtk">rtk</a> · <a href="https://github.com/headroomlabs-ai/headroom">Headroom</a> · <a href="https://github.com/colbymchenry/codegraph">CodeGraph</a> · <a href="https://github.com/JuliusBrussee/caveman">caveman</a> · <a href="https://github.com/DietrichGebert/ponytail">ponytail</a><div class="d">Comparados en <a href="guia/m6-jev-ahorro-tokens-resumen.html">m6</a>.</div></div></li>
+<li><span class="k">Img</span><div><a href="guia/assets/img/m6-4-claves-ahorro-tokens.webp">Infografía «Cómo ahorrar hasta un 60% de tokens»</a><div class="d">El 60% no está medido.</div></div></li>
+</ul></div>
+
+<h2>Módulo 7 · Goal-Driven Development</h2>
+<ul class="idx">
+<li><span class="num">m7</span><div><a href="guia/m7-goal-driven-development-resumen.html">Output vs outcome: los requisitos reales del Goal-Driven Development</a><div class="d">Objetivo verificable (métrica + umbral + comando) · output frente a outcome · 3 trampas · software factory con /factory · tres puertas antes de la PR</div></div></li>
+</ul>
+
+<h2>Módulo 8 · Software factory</h2>
+<ul class="idx">
+<li><span class="num">m8</span><div><a href="guia/m8-software-factory-cloud-agents-resumen.html">Software factories, cloud agents y Goal-Driven Development</a><div class="d">Plan exhaustivo → /factory → verificación en bucle → PR · cómo está hecha la skill factory · agentes en la nube y su lista de comprobación · escalera de 6 capas · demo real con 70 PRs en 48 h</div></div></li>
+</ul>
+
+<h2>Recursos del módulo 8</h2>
+<div class="card"><ul class="res">
+<li><span class="k">Repo</span><div><a href="https://github.com/LIDR-academy-temp/lidr-specboot">lidr-specboot</a><div class="d">El arnés de la demo. Las skills clave son <code>ai-specs/skills/factory</code>, <code>adversarial-review</code>, <code>enrich-us</code>, <code>code-auditing</code>, <code>mutation-testing</code> y <code>quick-change</code>. Detalle en <a href="guia/m8-software-factory-cloud-agents-resumen.html">m8</a>.</div><div class="n">La skill factory no tiene límite de iteraciones ni de coste: añádelo antes de lanzar colas en paralelo.</div></div></li>
+</ul></div>
+</main>
+</body>
+</html>

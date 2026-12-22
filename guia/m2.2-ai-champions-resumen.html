@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Champions — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m2.1-agentic-engineer-resumen.html">← m2.1 Agentic Engineer</a><a href="../index.html">Índice</a><a href="m3.1-context-engineering-resumen.html">m3.1 Context Engineering →</a></nav>
+
+<h1>AI Champions: quién mantiene vivo el arnés</h1>
+<p class="sub">El rol se desarrolla en el <a href="recursos/m5/Playbook_De_Developer_a_AI_Champion_-_Harness_Engineering.pdf">Playbook</a> (<a href="m5-harness-engineering-5-areas-resumen.html">m5</a>).</p>
+
+<div class="tldr">
+<b>Idea:</b> la adopción de IA no la mueve el CTO ni un entusiasta suelto. La mueve una estrategia de arriba abajo junto con unos <b>AI Champions</b> dentro de cada equipo, identificados, con tiempo y con formación. Su trabajo es un ciclo: medir, recoger lo que funciona y lo que falla, llevarlo al contexto y a las specs, y distribuirlo.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Darles tiempo real: de media, 3–4 horas a la semana por champion, para sacar métricas, desbloquear a quien va por detrás, rehacer los contextos cada sprint y coordinarse con los demás<span class="src v">vídeo</span></li>
+<li>Alimentar el contexto desde fuera del agente: retrospectivas, un canal de Slack por proyecto («esto me ha funcionado», «esto no lo hace fino») y los patrones repetidos que se ven en las code reviews. Eso es lo que la IA no puede mejorar sola<span class="src v">vídeo</span></li>
+<li>Coordinar a los champions entre sí: canal propio y una reunión de unos 40 minutos por sprint en la que se abre el CLAUDE.md y se decide qué se añade<span class="src v">vídeo</span></li>
+<li>Distribuir de dos formas. Técnica: los cambios van al repo y la gente hace pull. Comunicación: un changelog corto con el mismo mensaje en todos los equipos y, si hace falta, un vídeo de Loom enseñando cómo se usa<span class="src v">vídeo</span></li>
+<li>Cruzar métricas objetivas (tiempo ahorrado, calidad, objetivos de negocio cumplidos) con el feedback humano de retros y canales antes de decidir qué cambiar<span class="src v">vídeo</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Tratarlo como algo difuso que se hace en los ratos libres: si nadie está encima, no pasa<span class="src v">vídeo</span></li>
+<li>Repetir lo de Confluence: documentación que se escribe al empezar el proyecto y que nadie vuelve a tocar<span class="src v">vídeo</span></li>
+<li>Que cada equipo aprenda por su cuenta sin compartirlo. Con diez equipos que comparten, el aprendizaje se multiplica<span class="src v">vídeo</span></li>
+<li>Añadir al contexto todo lo que se discute. Cada regla nueva cuesta tokens en cada sesión y puede contradecir a otra, así que en esa reunión también hay que decidir qué se quita<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el vídeo · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Ejemplo: un comando para aprender</h2>
+<div class="card">
+<p>Un comando de aprendizaje que explica la arquitectura usando el propio proyecto («¿qué es DDD y cómo se aplica aquí?», «¿dónde usamos Factory?», «enséñame un antipatrón») y que al final hace 3–4 preguntas abiertas para comprobar que lo has entendido. Ayudó sobre todo a los juniors, y el tiempo hasta el primer commit bajó a una semana (anécdota, sin punto de partida). El prompt no se enseña.</p>
+</div>
+
+</main>
+</body>
+</html>

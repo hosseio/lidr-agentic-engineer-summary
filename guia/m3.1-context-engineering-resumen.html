@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context Engineering — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m2.2-ai-champions-resumen.html">← m2.2 AI Champions</a><a href="../index.html">Índice</a><a href="m3.2-spec-driven-development-resumen.html">m3.2 Spec-Driven Development →</a></nav>
+
+<h1>Context Engineering: el contexto del equipo, escrito y versionado</h1>
+<p class="sub">Vídeo «Programa como un Senior con IA usando Context Engineering».</p>
+
+<div class="tldr">
+<b>Tesis:</b> lo que más influye en la calidad de lo que produce un agente no es el prompt ni el modelo, sino el <b>contexto que el equipo tiene escrito y versionado en el repo</b>. Si los estándares técnicos y el ciclo de desarrollo (SDLC, Software Development Life Cycle) están documentados, el agente deja de <i>deducir</i> las convenciones leyendo código y pasa a <i>seguir</i> esos documentos. Así se consiguen resultados consistentes entre intentos, entre herramientas (Claude, Cursor, Opus, Gemini) y entre personas, sean junior o senior.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Escribir los estándares de cada capa (backend, frontend, testing y documentación) y <b>decirle al agente dónde están</b>, para que consulte siempre las mismas fuentes y responda de forma consistente<span class="src v">vídeo</span></li>
+<li>Generar los documentos a partir de una plantilla o un índice cerrado (one-shot o few-shot), para que el agente rellene la estructura en vez de inventarla<span class="src v">vídeo</span></li>
+<li>Documentar el SDLC con sus fases, roles, entregables y DoD (Definition of Done), y pedir al agente que repase una checklist antes de dar una tarea por terminada<span class="src v">vídeo</span></li>
+<li>Aplicar TDD con un punto de control humano: el agente escribe los tests, comprueba que fallan y solo implementa cuando le das el visto bueno<span class="src v">vídeo</span></li>
+<li>Hacer que actualizar los docs afectados sea parte obligatoria de cada tarea, para que el contexto no se quede desfasado<span class="src v">vídeo</span></li>
+<li>Guardar el contexto en el repo, compartido por todo el equipo, y convertir los flujos repetidos en comandos (<code>/plan-ticket</code>, <code>/develop-ticket</code>) para que no dependan de quién escribe el prompt<span class="src v">vídeo</span></li>
+<li>Cargar el contexto por ruta o bajo demanda (reglas por glob, skills) en lugar de meterlo todo a la vez, para no gastar el contexto de la tarea en estándares que no aplican<span class="src c">crítica</span></li>
+<li>Hacer que el CI compruebe la cobertura, el lint y las reglas de arquitectura, y que avise cuando los docs se queden desfasados respecto al código<span class="src c">crítica</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Dejar que la IA deduzca los estándares leyendo el código en cada prompt, porque cada intento acabará con un estilo distinto<span class="src v">vídeo</span></li>
+<li>Que el contexto sea solo tuyo, porque la mejora de productividad se queda en ti y no llega al equipo<span class="src v">vídeo</span></li>
+<li>Que el agente salte del ticket al código sin pasar por las fases del flujo de trabajo<span class="src v">vídeo</span></li>
+<li>Pedir documentación sin darle una estructura, porque la IA se inventa el índice cada vez<span class="src v">vídeo</span></li>
+<li>Dejar que los juniors trabajen solos con el agente antes de haber evaluado la calidad de lo que genera<span class="src v">vídeo</span></li>
+<li>Cargar siempre estándares de más de 1000 líneas, porque ocupan el contexto que necesita la propia tarea<span class="src c">crítica</span></li>
+<li><b>Dar por buenos sin revisar los docs que genera la IA:</b> si el contexto tiene un error, ese error se repite en todas las tareas que lo usen<span class="src c">crítica</span></li>
+<li>Confiar en que la IA cumpla por escrito reglas que una herramienta puede comprobar automáticamente<span class="src c">crítica</span></li>
+<li>Asumir que un junior y un senior obtendrán el mismo resultado: los LLM no son deterministas y la revisión sigue siendo necesaria<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el ponente · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>La receta: 3 ingredientes y 1 regla de oro</h2>
+<div class="formula">
+<span class="p">Especificaciones técnicas</span><span class="op">+</span>
+<span class="p">Flujo de trabajo (SDLC)</span><span class="op">+</span>
+<span class="p mute">Tarea concreta</span><span class="op">×</span>
+<span class="p gold">Compartido y actualizado</span>
+</div>
+<p class="mute" style="font-size:13px;margin-top:8px">Los dos primeros los define el equipo y cambian poco («preparar la máquina»); la tarea es lo único que varía.</p>
+
+<h2>1 · Especificaciones técnicas: qué debe existir</h2>
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">README.md</span><h3>Punto de entrada</h3>
+<ul><li>Arquitectura, stack y versiones</li><li>Estructura de ficheros</li><li>Instrucciones de arranque completas: desde cero, solo backend o frontend con la BD ya levantada, y cómo cargar datos de ejemplo</li><li>Cómo ejecutar los tests unitarios y de integración</li><li>Un resumen del esquema de BD y de la API, con enlaces a los documentos completos</li></ul></div>
+<div class="card"><span class="tag t-acc">data-model.md</span><h3>Modelo de datos</h3>
+<ul><li>Cada entidad o tabla explicada en lenguaje natural, con el propósito de cada campo</li><li>Reglas de validación y relaciones</li><li>Un diagrama entidad-relación en Mermaid al final</li><li>Efecto secundario útil: negocio puede consultarlo con su propio asistente sin preguntar al equipo</li></ul></div>
+<div class="card"><span class="tag t-acc">api-spec.yml</span><h3>Contrato OpenAPI</h3>
+<ul><li>Se genera con un prompt que indica rol, versión de OpenAPI, ruta de salida y reglas</li><li>Sirve igual al frontend, a terceros y a los agentes</li></ul></div>
+<div class="card"><span class="tag t-blue">backend-standards</span><h3>Más de 1000 líneas</h3>
+<ul><li>ORM, framework de testing y herramientas</li><li>DDD (Domain-Driven Design), SOLID y patrones (Factory, Decorator…)</li><li>Estándares de API, de BD y de rendimiento</li><li>Seguridad: secretos y <code>.env</code>, validación de entradas, inyección SQL, XSS y CORS</li><li>Git workflow: nombres de ramas, rebase, PR y merge a main</li><li>Ejemplos de cómo hacerlo bien y cómo no hacerlo</li></ul></div>
+<div class="card"><span class="tag t-blue">testing-standards</span><h3>El testing como control</h3>
+<ul><li>Reglas para los tests unitarios y antipatrones a evitar</li><li>TDD obligatorio</li><li>Tests antes de cada commit, y todo en verde antes de hacer merge</li><li>Cobertura de al menos el 90% en el código nuevo</li></ul></div>
+<div class="card"><span class="tag t-blue">frontend / documentation-standards</span><h3>Resto de capas</h3>
+<ul><li>El mismo enfoque se aplica a frontend y mobile</li><li>Para la documentación: dónde vive, cómo se escribe y <b>qué cambio de código obliga a actualizar cada documento</b></li></ul></div>
+</div>
+
+<h2>2 · Flujo de trabajo: el SDLC hecho explícito</h2>
+<div class="flow">
+<div class="step"><b>Requisito</b>Ticket, PRD o historia de usuario<span class="gate">→ plan por pasos</span></div>
+<div class="step"><b>TDD</b>Escribir los tests y comprobar que fallan<span class="gate">→ aprobación humana</span></div>
+<div class="step"><b>Implementación</b>Siguiendo los estándares<span class="gate">→ suite completa en verde</span></div>
+<div class="step"><b>Docs</b>Actualizar los documentos técnicos afectados<span class="gate">→ obligatorio</span></div>
+<div class="step"><b>QA</b>E2E con Playwright e informe<span class="gate">→ cobertura ≥ 90%</span></div>
+<div class="step"><b>Entrega</b>Checklist con código, docs, tests e informe<span class="gate">→ producto</span></div>
+</div>
+<p class="mute" style="font-size:13px">La idea clave es que el agente entregue lo mismo que entregaría una persona en ese rol y <b>lo compruebe con una checklist</b> antes de decir que ha terminado.</p>
+
+<h2>3 · Por qué compartido: de la productividad individual a la del equipo</h2>
+<div class="grid g2">
+<div class="card"><table>
+<tr><th>Beneficio</th><th>Por qué ocurre</th></tr>
+<tr><td>Consistencia</td><td>Con las mismas fuentes, el agente responde igual en cada intento</td></tr>
+<tr><td>Coherencia</td><td>El resultado no cambia entre personas, herramientas ni modelos</td></tr>
+<tr><td>Independencia del prompt</td><td>Los prompts se reducen a «planifica el ticket» o «implementa el paso 1»</td></tr>
+<tr><td>Independencia del seniority</td><td>Todo el equipo usa el mismo «agente senior» para cada área</td></tr>
+</table></div>
+<div class="card"><h3>Señales de que funciona</h3>
+<ul><li>En el razonamiento del agente se ve que consulta <code>testing-standards</code> en lugar de abrir tests existentes para deducir el estilo</li><li>Con comandos como <code>/plan-ticket</code> o <code>/develop-ticket</code>, el prompt deja de variar según quién lo escriba</li><li>Cuando la calidad evaluada es suficiente, los juniors pueden trabajar solos con el agente</li></ul></div>
+</div>
+
+<h2>Prompts de ejemplo</h2>
+<p class="mute" style="font-size:13px;margin-top:-4px">Los conceptos básicos (zero-shot, one-shot, few-shot y las partes de un buen prompt) están en la <a href="assets/img/m3-guia-prompt-engineering.webp">guía de prompt engineering</a> del módulo. Las <a href="assets/img/m3-10-prompts-ai-product-engineers.webp">10 plantillas para devs</a> sirven como punto de partida para el meta-prompt (el 3).</p>
+<div class="grid">
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start">1 · Generar el README</span>
+<pre class="prompt">Prepare a readme file in README.md in the root folder covering the following topics:
+- a comprehensive overview of the ATS project, including:
+  - its purpose
+  - folder structure with a simple diagram
+  - technologies
+  - architecture
+  - setup instructions, including backend, frontend, postgresql via docker, and cypress testing suite
+
+Output is in markdown format, and properly formatted and indented. Follow exactly the same
+structure you can find in the example attached</pre>
+<div class="why"><b>Por qué funciona:</b> el «example attached» es el índice del README. Al darle una plantilla de ejemplo (one-shot), el agente rellena las secciones en lugar de inventar la estructura.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start">2 · Generar la spec OpenAPI</span>
+<pre class="prompt"><span class="h"># Rol</span>
+Eres un experto en documentación de APIs con OpenAPI.
+
+<span class="h"># Objetivo</span>
+Genera la especificación de la API en formato YAML usando OpenAPI 3.0.0. Incluye:
+- Información general (título, versión, descripción)
+- Lista de servidores
+- Endpoints con métodos, parámetros, y respuestas
+- Esquemas de datos usados en las solicitudes y respuestas
+
+Al terminar, guarda el archivo como 'api-spec.yml' en la carpeta 'documentation' que estará en la raíz del proyecto
+
+<span class="h"># Reglas de documentación</span>
+Algunas buenas prácticas a la hora de documentar:
+1. Actualiza toda la documentación en inglés, manteniendo la consistencia con la documentación existente
+2. Asegúrate de que la documentación está adecuadamente formateada y sigue la estructura establecida
+3. Reporta qué archivos han sido modificados y un resumen de los cambios realizados</pre>
+<div class="why"><b>Estructura:</b> primero el rol, luego un objetivo con el alcance cerrado, después el fichero y la ruta de salida, y al final las reglas. La regla 3 obliga a informar de qué ha cambiado, lo que permite comprobarlo.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-blue" style="align-self:flex-start">3 · Meta-prompting: que la IA mejore tu prompt</span>
+<pre class="prompt"><span class="h"># Instrucciones</span>
+Eres un experto en prompt engineering.
+Dado el siguiente prompt, prepáralo usando las mejores prácticas de estructura (rol, objetivo...)
+y formato para conseguir un resultado preciso y exhaustivo. Cíñete solo al objetivo pedido
+analizando bien lo que se pide en el prompt original
+Sigue nuestras convenciones de testing en <span class="ref">@testing-standards.mdc</span>
+
+<span class="h"># Prompt original:</span>
+Dame tests unitarios para la funcionalidad de actualizar los candidatos de una posición,
+analízala con el MCP de JIRA, es la SCRUM-1</pre>
+<div class="why"><b>Qué devuelve el agente:</b> un prompt estructurado con secciones de <b>RESTRICCIONES</b> («NO modificar tests existentes que ya funcionan», «solo añadir tests que faltan para completar cobertura», «usar exclusivamente las convenciones de naming establecidas», «separar tests de Service y Controller») y <b>CRITERIO DE ÉXITO</b> («90% de cobertura en <code>updateCandidateStage</code> y <code>updateCandidateStageController</code>»). Combina tres cosas: enlaza el estándar con <code>@</code>, lee el ticket a través del MCP de Jira y fija una DoD que se puede medir.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-warn" style="align-self:flex-start">4 · Generar un *-standards.mdc · reconstruido, no está en pantalla</span>
+<pre class="prompt"><span class="h"># Rol</span>
+Actúa como un equipo de expertos: arquitecto backend, especialista en DDD/SOLID,
+experto en seguridad, en bases de datos y en testing.
+
+<span class="h"># Objetivo</span>
+Analiza este repositorio y genera backend-standards.mdc siguiendo exactamente este índice:
+<span class="ref">&lt;pegar índice de referencia&gt;</span>
+
+<span class="h"># Reglas</span>
+- Sé muy exhaustivo en cada práctica; incluye ejemplos de "así sí / así no" del propio código
+- Documenta lo que el código ya hace; marca como TODO lo que sea inconsistente
+- Incluye el git workflow, la Definition of Done y los gates (TDD, tests antes de commit, coverage ≥ 90%)</pre>
+<div class="why">Recoge lo que explica: el índice como plantilla, varios roles expertos y máxima exhaustividad.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-ok" style="align-self:flex-start">5 · Prompts del día a día cuando el contexto ya existe</span>
+<pre class="prompt">Documenta esta tarea
+Dame el plan por pasos de la tarea
+Implementa el paso 1
+Implementa el paso 2
+Dame unos tests unitarios
+/plan-ticket SCRUM-1      /develop-ticket SCRUM-1</pre>
+<div class="why">Con buen contexto, los prompts son triviales y la calidad sale de los estándares.</div>
+</div>
+</div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>Lo valioso es tratar los docs como <b>la fuente de verdad, versionada junto al código</b> y no en Confluence, y escribir la DoD de cada rol, porque eso es lo que permite delegar un proceso. No depende de la herramienta: sirve para <code>CLAUDE.md</code>, <code>.cursor/rules</code> y similares.</li>
+<li>El modelo de datos y el contrato OpenAPI son el contexto que más información aporta por cada token. Si solo puedes hacer una cosa, empieza por ahí.</li>
+<li>Pedir que el contexto esté «compartido y actualizado» sin nada que lo garantice se queda en un deseo. Por ejemplo, el CI puede fallar si cambia el esquema y no cambia <code>data-model.md</code>, o se puede generar la spec a partir del código (o el código a partir de la spec).</li>
+<li>No dice nada del contexto entre servicios: contratos asíncronos (eventos, AsyncAPI), quién es responsable de cada contrato y cómo se versionan los esquemas entre repos.</li>
+</ul></div>
+
+<h2>Nota aparte · no sale en el vídeo</h2>
+<div class="aside">
+<h3>Comparativa con ICM (Interpretable Context Methodology)</h3>
+<p><b>Lo que comparten:</b> en los dos el contexto vive en archivos de texto versionados en el repo, y los dos separan lo estable (lo que ICM llama «factory» y el vídeo «preparar la máquina») de lo que cambia en cada ejecución.</p>
+<p><b>Lo que ICM añade:</b> cada etapa carga solo lo que declara en su contrato de entradas (entre 2k y 8k tokens, frente a unos 42k de un prompt único con todo). Cada etapa es una carpeta que deja sus resultados intermedios en disco, donde se pueden revisar y editar. Y propone que, si corriges varias veces el mismo resultado, arregles la fuente que lo produce. Es justo lo que le falta al vídeo, que propone estándares de más de 1000 líneas cargados siempre.</p>
+<p><b>Por qué cogerlo con pinzas:</b> no hay experimentos controlados (son 52 personas que se apuntaron por su cuenta y cuentan su experiencia), solo se ha probado con una familia de modelos y está pensado para producir contenido. Los propios autores dicen que no encaja con la concurrencia ni con las bifurcaciones, y el SDLC no es una secuencia lineal de pasos. Buena parte de lo que propone ya lo cubren la jerarquía de <code>CLAUDE.md</code>, las reglas por ruta, las skills y los subagentes.</p>
+<p><b>Qué me llevo:</b> del vídeo, qué documentar; de ICM, cómo cargarlo. Spec-Driven Development (<a href="m3.2-spec-driven-development-resumen.html">m3.2</a>) es lo más parecido a sus etapas.</p>
+<p class="mute" style="font-size:12px">Fuentes: <a href="https://arxiv.org/abs/2603.16021">arXiv 2603.16021</a> · <a href="https://github.com/RinDig/Interpretable-Context-Methodology">repo oficial</a></p>
+</div>
+
+</main>
+</body>
+</html>

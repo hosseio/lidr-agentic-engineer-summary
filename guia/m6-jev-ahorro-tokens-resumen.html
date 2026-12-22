@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ahorro de tokens y Jev — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m5-harness-engineering-5-areas-resumen.html">← m5 Las 5 áreas del arnés</a><a href="../index.html">Índice</a><a href="m7-goal-driven-development-resumen.html">m7 Goal-Driven Development →</a></nav>
+
+<h1>Ahorro de tokens: contexto, modelo por fase y un modelo que solo decide</h1>
+<p class="sub">Vídeo «Triaje de Jira y code review en milisegundos: casos reales con Jev», más la página del módulo y la formación escrita de Jev. Jev es un producto de TypeSafe, no de LIDR.</p>
+
+<div class="tldr">
+<b>Idea:</b> lo que cuesta son los tokens de <b>entrada</b>, porque en cada turno se reenvía toda la conversación. La palanca no es escribir menos, sino no arrastrar contexto muerto. Las cuatro claves son: el contexto documentado y estable en el repo (para aprovechar la caché), un modelo caro para planificar y uno barato para ejecutar, plugins compresores evaluados con escepticismo, y <b>modelos de decisión</b> como Jev para lo que es una decisión repetitiva. Jev no genera texto: recibe un estado y una pregunta con opciones cerradas y devuelve una probabilidad en milisegundos. <b>La acción la decide tu código con umbrales</b>, nunca Jev.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Medir antes de optimizar: <code>/context</code> y <code>/cost</code> en Claude Code<span class="src v">material</span></li>
+<li>Usar <code>/compact</code> y <code>/clear</code>, mandar el trabajo con mucha salida a subagentes y no meter ficheros «por si acaso»<span class="src v">material</span></li>
+<li>CLAUDE.md corto, detalle en <code>/docs</code>, lo estable al principio para que entre en caché (los tokens cacheados cuestan el 10% del precio base) y actualizarlo en el mismo PR que el código<span class="src v">material</span></li>
+<li>Planificar con el modelo caro, dejar el plan escrito en el repo y ejecutar con uno rápido. Cambiar de modelo solo entre fases<span class="src v">material</span></li>
+<li>Preferir CLI a MCP para lo frecuente (<code>gh</code>, lecturas): un MCP carga en cada turno las definiciones de todas sus herramientas. Si un MCP tiene 40 herramientas y usas 2, quita las demás<span class="src v">material</span></li>
+<li>Con Jev: preguntas atómicas que una persona respondería en menos de 10 segundos, opciones bien descritas (con una de «ninguna»), todas las preguntas en una llamada, versión fijada (<code>jev-1.13.0</code>) y respuestas cacheadas<span class="src v">material</span></li>
+<li>Poner una zona de revisión humana entre dos umbrales y escalar lo ambiguo. En el triaje, «no funciona» sin más contexto salió con un 96% de «necesita humano»<span class="src v">vídeo</span></li>
+<li>Si Jev clasifica mal, reescribir el texto de las opciones, no el código ni el umbral. Con criterios vagos daba «alta» a casi todo y con poca confianza<span class="src v">vídeo</span></li>
+<li>Usar Jev para filtrar y que el LLM solo entre en lo marcado: revisar 58 funciones con Jev y que Claude explique solo la sospechosa<span class="src v">vídeo</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Los «trucos» de salida como palanca principal: escribir en inglés (el español gasta 1,2–1,5× más, pero es poco frente al contexto acumulado), pedir que no comente o usar caveman. JetBrains midió un ahorro del ~8,5% con caveman, y puede salir negativo porque el skill añade 1–1,5k tokens de entrada por turno<span class="src v">material</span></li>
+<li>Cambiar de modelo principal a mitad de tarea: invalida la caché<span class="src v">material</span></li>
+<li>Pedirle a Jev que cuente o que agregue. De 40 comentarios dijo 15 quejas cuando eran 17; con una pregunta por comentario acertó 40 de 40. Trocea en tu código y suma<span class="src v">material</span></li>
+<li>Usar Jev para lo que tiene forma fija: falló «¿pasa de 280 caracteres?» tres veces y dio 0,09 a una clave de API pegada en un texto. Eso es código (regex o longitud). La escalera es código → Jev → LLM<span class="src v">material</span></li>
+<li>Mandarle documentos enteros o historiales de chat: caben unos 32k tokens, pero con el trozo mal recortado rechazó 12 de 22 citas que sí estaban<span class="src v">material</span></li>
+<li>Añadir opciones que no existen en tu sistema (un equipo «marketing» que no está en Jira). El resto del flujo intentará crear una etiqueta inexistente<span class="src v">vídeo</span></li>
+<li>Mandar tickets, código o PRs a un tercero sin revisarlo con seguridad y legal. Todo el estado que envías a Jev sale de tu infraestructura<span class="src c">crítica</span></li>
+<li>Dar por bueno un hallazgo del pre-vuelo sin reproducirlo. En la demo, el propio Claude avisa de que la señal parece un falso positivo y de que su explicación es una hipótesis sin reproducir el bug<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo / material</span> lo dice el vídeo o el material escrito del módulo · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Las 4 claves del módulo</h2>
+<figure><a href="assets/img/m6-4-claves-ahorro-tokens.webp"><img src="assets/img/m6-4-claves-ahorro-tokens.webp" alt="Cómo ahorrar hasta un 60% de tokens: las 4 claves"></a></figure>
+<div class="grid g2">
+<div class="card"><span class="tag t-acc">1</span><h3>Contexto documentado en el repo</h3>Seis bloques: stack, arquitectura, convenciones, tests, restricciones y comandos. Estructura: <code>CLAUDE.md</code> corto que apunta a <code>/docs/{arquitectura.md, convenciones.md, tests.md, decisiones/}</code>. Como extra, un grafo de código para no leer ficheros a ciegas: CodeGraph (MIT, local), GitNexus (17 herramientas MCP; su licencia no permite uso comercial) o Graphify (multimodal). Con menos de unos 20 ficheros no compensa.</div>
+<div class="card"><span class="tag t-blue">2</span><h3>Modelo por fase</h3>Entre un modelo medio y uno de frontera hay 10–20× de diferencia de precio por token, y el ahorro está en planificar bien. Para enrutar de forma automática hay tres niveles: el editor (Cursor Auto, Copilot Auto; en Cursor el ahorro se lo queda la herramienta), pasarelas (OpenRouter, LiteLLM) y <code>jev-model-router</code> para Claude Code. Este último es nuevo, y el propio material cita una medición que duda de que abarate.</div>
+<div class="card"><span class="tag t-warn">3</span><h3>Plugins, con escepticismo</h3>Dos preguntas antes de instalar uno: ¿el benchmark es propio o independiente? ¿Mide la entrada o solo la salida?</div>
+<div class="card"><span class="tag t-ok">4</span><h3>Modelos de decisión</h3>Quitarle al modelo grande las decisiones repetitivas. Hoy se integra con código, por ejemplo con un hook de Claude Code del tipo «si es menor de 0,5, rechaza». El material dice que está en una fase «incipiente».</div>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>Plantilla de contexto (página del módulo)</h3>
+<pre class="prompt"># Contexto del proyecto
+Stack: TypeScript + Node.js + PostgreSQL
+Tests: Jest, cobertura mínima 80%
+# Convenciones
+- Conventional commits, en inglés
+- Un servicio por entidad, con el sufijo Service (userService)
+# Restricciones
+- No modificar el esquema sin migración
+# Dónde mirar
+- Arquitectura: docs/arquitectura.md
+- Convenciones: docs/convenciones.md</pre></div>
+
+<h2>Plugins de ahorro</h2>
+<div class="card"><table id="plugins">
+<tr><th>Plugin</th><th>Qué hace</th><th>Instalación</th><th>Ahorro que declara</th></tr>
+<tr><td><a href="https://github.com/rtk-ai/rtk">rtk</a></td><td>Comprime la salida de los comandos de shell antes de que llegue al agente</td><td><code>brew install rtk</code> · <code>rtk init -g</code> · <code>rtk gain</code> para ver el ahorro</td><td>60–90%. En uso real, 72,8% sobre 975 comandos, pero muy desigual: 95% en <code>gh pr diff</code> y 17–20% en <code>read</code> o <code>rg</code></td></tr>
+<tr><td><a href="https://github.com/headroomlabs-ai/headroom">Headroom</a></td><td>Envuelve al agente y comprime el contexto (sobre todo JSON y salida de herramientas)</td><td><code>pip install "headroom-ai[all]"</code> · <code>headroom wrap claude</code></td><td>~20% en agentes de código, 60–95% en JSON y 21–57% con MCP</td></tr>
+<tr><td><a href="https://github.com/colbymchenry/codegraph">CodeGraph</a></td><td>Grafo local del código (funciones, clases, llamadas) para que el agente no lea ficheros enteros</td><td><code>codegraph install</code> · <code>codegraph init</code> en cada proyecto</td><td>−88% de llamadas a herramientas, −62% de tokens y −44% de coste (en 7 repos). No ve reflexión ni rutas dinámicas</td></tr>
+<tr><td><a href="https://github.com/JuliusBrussee/caveman">caveman</a></td><td>Skill que hace que el modelo responda con frases mínimas, y un proxy local que también recorta la salida de herramientas (dice que el original siempre se puede recuperar)</td><td><code>npx skills add JuliusBrussee/caveman</code></td><td>−65% de salida. Medición independiente: ~8,5% en total, y puede salir negativo</td></tr>
+<tr><td><a href="https://github.com/DietrichGebert/ponytail">ponytail</a></td><td>Plugin de Claude Code para generar menos código</td><td><code>/plugin marketplace add DietrichGebert/ponytail</code></td><td>~54% menos código y ~20% más barato, con benchmark propio de 12 tareas</td></tr>
+</table>
+<p class="mute" style="font-size:13px;margin:8px 0 0">Licencias: Apache-2.0 (rtk, Headroom, caveman) y MIT (CodeGraph, ponytail). rtk y Headroom se ponen entre el agente y lo que ve: revisa que no oculten errores que el agente necesita leer. Las cifras las publica cada proyecto y no se pueden sumar porque actúan sobre capas distintas (salida de herramientas, contexto o salida del modelo). Para medir de verdad, usa <code>claude-usage</code> o <code>/cost</code> antes y después.</p></div>
+
+<h2>Jev: qué es</h2>
+<div class="grid g3">
+<div class="card"><h3>Milisegundos</h3>Decide en menos de un segundo, incluso en lote. Lee el estado una vez y contesta todas las preguntas en paralelo.</div>
+<div class="card"><h3>No se sale de las opciones</h3>Solo puede responder con las opciones que le das. Garantiza la forma de la respuesta, <b>no el acierto</b>.</div>
+<div class="card"><h3>Dice cuánto duda</h3>Cada respuesta trae su probabilidad calibrada: de muchas respuestas con 0,80, aciertan unas 8 de cada 10.</div>
+</div>
+<p class="mute" style="font-size:13px">Es un modelo «System One», por el pensamiento rápido de Kahneman. No razona, no recuerda entre llamadas y no se explica cómo funciona por dentro. Hay dos formas de conectarlo. Por API (<code>POST /v1/systemone</code>), desde un script, un webhook o un pipeline de CI. Por MCP, como una herramienta más del agente. En la demo usan la API porque el MCP hacía una petición por pregunta, perdía la ventaja en los lotes y no es el oficial.</p>
+
+<div class="grid g2">
+<div class="card"><h3>Lo que envías</h3>
+<pre class="prompt">{
+  "model": "jev-1.13.0",
+  "state": { "title": "Login falla en iOS", "description": "..." },
+  "questions": {
+    "prioridad": {
+      "type": "choice",
+      "instructions": "¿Qué prioridad tiene?",
+      "criteria": { ... }
+    }
+  }
+}</pre>
+<p class="mute" style="font-size:13px;margin:6px 0 0"><code>state</code> son los hechos (un ticket, una función, una PR); <code>instructions</code> es la pregunta en una frase; <code>criteria</code> son las opciones, cada una bien descrita.</p></div>
+<div class="card"><h3>Lo que recibes</h3><table>
+<tr><th>Tipo</th><th>Respuesta</th><th>Ejemplo</th></tr>
+<tr><td><code>choice</code></td><td>Una opción de una lista cerrada, con la probabilidad de cada una y una confianza</td><td>crítica 0,99 · alta 0,01</td></tr>
+<tr><td><code>noul</code></td><td>Probabilidad de 0 a 1 de que una afirmación sea cierta</td><td>¿necesita humano? 0,17</td></tr>
+<tr><td><code>score</code></td><td>Valor en una escala ordenada de 0 a N</td><td>severidad 0–3 → 2,3</td></tr>
+</table></div>
+</div>
+
+<div class="flow" style="margin-top:14px">
+<div class="step"><b>1. Estado</b>Ticket, función o PR</div>
+<div class="step"><b>2. Pregunta tipada</b>Opciones cerradas, nunca un prompt libre</div>
+<div class="step"><b>3. Jev</b>Clasifica en milisegundos</div>
+<div class="step"><b>4. Probabilidad</b>Un número por opción, con su confianza</div>
+<div class="step"><b>5. Tu código decide</b>Umbrales escritos, versionados y auditables</div>
+<div class="step"><b>6. Acción</b>Aplicar, marcar, escalar o llamar al LLM</div>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>Preguntas reales de la demo 1 (<code>demo1-triage/questions.ts</code>)</h3>
+<pre class="prompt">// Si Jev clasifica mal, se ajusta el texto de las opciones, no el código.
+tipo: choice("¿Qué tipo de issue es?", {
+  bug: "Algo que antes funcionaba y ahora falla",
+  feature: "Funcionalidad nueva solicitada",
+  deuda_tecnica: "Refactor, limpieza, dependencias, pruebas automatizadas, ... sin cambio visible para el cliente",
+  soporte: "Pregunta o duda de uso, sin cambio de código",
+}),
+// Con ejemplos concretos: con criterios vagos Jev daba "alta" a casi todo con poca confianza.
+prioridad: choice("¿Qué prioridad merece este ticket según su impacto en el negocio hoy? No te guíes por lo alarmante de la redacción.", {
+  critica: "Se pierde dinero o se bloquean pedidos ahora mismo en producción. Ejemplos: fallan los pagos de una marca de tarjeta, cobros dobles, ...",
+  alta: "Importante, sin pérdida de dinero inmediata. Ejemplos: login roto en un navegador, sesiones que caducan, vulnerabilidades de seguridad, ...",
+  media: "Molesto pero con alternativa o alcance limitado. ...",
+  baja: "Cosmético, deseable o una pregunta de cómo usar el producto. ...",
+}),
+equipo: choice("¿Qué equipo debe atenderlo?", {
+  pagos: "Checkout, pasarelas, tarjetas, cupones, facturación, reembolsos",
+  plataforma: "Infra, autenticación, sesiones, APIs internas, colas, notificaciones, rendimiento",
+  frontend: "UI web o móvil, estilos, imágenes, navegación, páginas o botones nuevos que ve el cliente",
+  datos: "Reportes, métricas, búsqueda, exportaciones, pipelines",
+}),
+needs_human: noul("¿El ticket es demasiado ambiguo o contradictorio para clasificarlo sin una persona?", {
+  true: "Falta información clave, está vacío o pide dos cosas distintas", ...
+})</pre></div>
+
+<h2>Cómo preguntarle y cómo convertir la respuesta en acción</h2>
+<div class="grid g2">
+<div class="card"><h3>Cuatro reglas para preguntar</h3><ul>
+<li><b>No cuenta, reconoce.</b> En «¿cuántas erres tiene strawberry?» dijo 2; troceado, 3. Tu código trocea y suma.</li>
+<li><b>La prueba de los diez segundos:</b> si a una persona le costaría más, no es una pregunta para Jev.</li>
+<li><b>Poco texto, y el que toca.</b> Mándale el estado del programa, no un historial.</li>
+<li><b>Lo que tiene forma fija va al código.</b> IBAN, fechas, longitudes, claves: regex.</li>
+</ul></div>
+<div class="card"><h3>Umbrales</h3><ul>
+<li><b>Dos cortes y una zona de revisión humana en medio.</b> Por ejemplo, en moderación: 0,12 se publica, 0,55 va a revisión, 0,91 se oculta. TypeSafe sugiere una zona de 0,30–0,70.</li>
+<li><b>El corte cambia el resultado:</b> con el corte en 0,80 salen marcados 22 de cada 100; con 0,90, unos 7. En seguridad, corte bajo y zona ancha.</li>
+<li><b>Separación</b> = el «sí» con menor probabilidad menos el «no» con mayor probabilidad, en un set etiquetado. Si es negativa, reescribe la pregunta; no muevas el corte.</li>
+<li>En un <code>choice</code> se corta por la confianza: con «acceso» a 0,46 frente a «facturación» a 0,44, va a revisión.</li>
+<li>No es del todo determinista: 11 de 1.978 respuestas cambiaron al repetir. Cachea la primera.</li>
+</ul></div>
+</div>
+
+<h2>Las tres demos</h2>
+<div class="card"><table>
+<tr><th>Demo</th><th>Qué le pregunta a Jev</th><th>Qué decide el código</th><th>Resultado</th></tr>
+<tr><td><b>1. Triaje de Jira</b><br><code>/triage</code>, <code>/lote</code><br>Claude convierte una queja en un ticket bien escrito</td><td>Tipo, prioridad y equipo (<code>choice</code>) · ¿necesita humano? (<code>noul</code>)</td><td>humano ≥ 0,50 → escalar sin clasificar<br>humano &lt; 0,50 y confianza ≥ 0,70 → aplicar<br>humano &lt; 0,50 y confianza ≥ 0,50 → aplicar y marcar para revisión</td><td>Un ticket en ~319 ms. Lote de 22: 1,8 s; 17 aplicados, 2 con marca y 3 escalados</td></tr>
+<tr><td><b>2. Pre-vuelo de código</b><br><code>/pre-vuelo KAN-284</code><br>Claude solo entra en las funciones marcadas</td><td>Por función: ¿varias responsabilidades?, ¿errores ocultos?, ¿mutación de parámetros?, ¿lógica duplicada? (<code>noul</code>) · severidad 0–3 (<code>score</code>)</td><td>alguna señal ≥ 0,60 → marcar y que Claude lo explique<br>todas &lt; 0,60 → limpia, sin LLM</td><td>58 funciones de un fichero de 1.469 líneas en 733 ms; marcó <code>roundToCurrencyPrecision</code> (catch que se traga el error, 81%)</td></tr>
+<tr><td><b>3. Router de modelos</b><br><code>/router</code>, <code>/comparar</code><br>Claude revisa cada PR con el modelo justo</td><td>Complejidad (<code>choice</code>) · ¿toca dinero? (<code>noul</code>)</td><td>dinero ≥ 0,50 → Sonnet<br>dinero &lt; 0,50 y complejidad &lt; 0,6 → reglas, sin LLM<br>dinero &lt; 0,50 y complejidad &gt; 0,5 → Haiku</td><td>20 PRs de un fork de Medusa: 10 por reglas, 2 con Haiku y 8 con Sonnet; 20 comentarios en GitHub</td></tr>
+</table></div>
+
+<div class="card" style="margin-top:14px"><h3>Coste medido en la demo (<code>/costos</code>)</h3><table>
+<tr><th>Demo</th><th>Solo LLM (Sonnet)</th><th>Con Jev</th><th>Diferencia</th></tr>
+<tr><td>Triaje de 22 tickets</td><td>$0,0783 · 20,3 s · 34k tokens de entrada</td><td>$0,0009 · 1,8 s · 0 tokens de LLM</td><td>87× más barato y 11× más rápido</td></tr>
+<tr><td>Pre-vuelo de 58 funciones</td><td>$0,2352 · 42,3 s · 74k tokens de entrada</td><td>$0,0151 · 733 ms · 1k tokens de entrada</td><td>16× más barato y 58× más rápido</td></tr>
+<tr><td>Router de 20 PRs</td><td>$0,1655 · 38,0 s</td><td>$0,0868 · 41,7 s</td><td>1,9× más barato y algo <b>más lento</b></td></tr>
+<tr><td><b>Total</b></td><td><b>$0,4789</b></td><td><b>$0,1028</b></td><td>Las cifras de «solo LLM» se calcularon antes, no en directo</td></tr>
+</table></div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>El patrón es lo valioso y no depende de Jev: estado más pregunta cerrada, probabilidad, umbral en código y escalado a una persona. Se puede montar con un clasificador propio, con un LLM pequeño con salida estructurada o con reglas, y conviene compararlo antes de adoptar un proveedor nuevo.</li>
+<li>«Sin alucinaciones» es engañoso. Jev no inventa una quinta opción, pero puede elegir mal la opción con mucha confianza. La garantía es de forma, no de acierto, y el propio material lo dice.</li>
+<li>Los ahorros relativos son grandes, pero en términos absolutos son céntimos: 22 tickets cuestan 8 céntimos con Sonnet. Lo que de verdad aporta es la latencia y poder auditar la decisión. En el router, el único caso cercano a la revisión de código real, el ahorro baja a 1,9× y es más lento.</li>
+<li>Las pruebas son pequeñas: 22 tickets, 58 funciones de un fichero y 20 PRs, sin precisión ni recall medidos contra etiquetas humanas. La diapositiva de resumen dice «19/19 aciertos» sin explicar cómo se midió.</li>
+<li>Los umbrales del router se solapan (complejidad &lt; 0,6 y &gt; 0,5): entre 0,5 y 0,6, la rama depende del orden del <code>if</code>. Es justo lo que hay que cubrir con tests.</li>
+<li>Además de que los datos salen a un tercero, TypeSafe es un proveedor nuevo con el MCP aún no oficial, y los textos hostiles pueden torcer su juicio. Para un equipo con datos de clientes es una decisión de compras y de legal, no de un developer.</li>
+<li>El «hasta un 60%» de la infografía no se respalda en ningún sitio, y choca con el escepticismo que la propia página pide ante los plugins.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

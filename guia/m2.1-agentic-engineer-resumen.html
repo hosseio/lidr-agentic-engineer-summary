@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic Engineer: el futuro de los desarrolladores — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m1-harness-engineering-resumen.html">← m1 Harness engineering</a><a href="../index.html">Índice</a><a href="m2.2-ai-champions-resumen.html">m2.2 AI Champions →</a></nav>
+
+<h1>Del copiloto al agente: qué hace un Agentic Engineer</h1>
+<p class="sub">Vídeo «Agentic Engineer: el futuro de los desarrolladores».</p>
+
+<div class="tldr">
+<b>Idea:</b> con un copiloto, la IA sugiere y tú sigues produciendo el código. Con un agente, la IA ejecuta y tú defines el contrato: qué hay que conseguir, con qué criterios técnicos, qué no se puede romper y cómo se comprueba que funciona. Después revisas si el agente cumplió ese contrato. No es una cuestión de seniority, es otro <b>modelo operativo</b>: el trabajo pasa de escribir código a diseñar, configurar y supervisar el sistema que lo escribe.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Escribir la spec antes de lanzar a los agentes. Sin ella, cada agente improvisa a partir del código que le cae en el contexto<span class="src v">vídeo</span></li>
+<li>Darle a cada agente un fichero de contexto con las convenciones del proyecto y, sobre todo, con lo que tiene prohibido tocar<span class="src v">vídeo</span></li>
+<li>Decidir qué puede hacer cada agente solo y qué necesita tu aprobación. Las decisiones de arquitectura pasan por una persona; las tareas atómicas ya bien definidas, no<span class="src v">vídeo</span></li>
+<li>Revisar contra los criterios: la pregunta deja de ser «¿está bien escrito este bloque?» y pasa a ser «¿cumplió la spec?»<span class="src v">vídeo</span></li>
+<li>Medir el sistema (registro de decisiones, coste en tokens, latencia, calidad de la salida) y mejorarlo cambiando specs y guardarraíles, no reescribiendo a mano el código generado<span class="src v">vídeo</span></li>
+<li>Definir tú los límites entre agentes: herramientas, permisos, tiempo y modelo de cada uno. «Si no los defines tú, los definen los agentes»<span class="src v">vídeo</span></li>
+<li>Comprobar de forma automática que el agente lo hizo bien, y decidir antes de ejecutar qué se va a comprobar<span class="src v">vídeo</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Que cada developer vaya por su cuenta, sin specs compartidas, sin contexto común y sin criterios de validación acordados. Eso no es adopción, es variabilidad, y se paga en PRs imprevisibles y en pérdida de confianza<span class="src v">vídeo</span></li>
+<li>Repartir licencias y decir «probad»: en el caso que cuenta, parte del equipo la usaba como un buscador y la review, la documentación y los despliegues seguían siendo cuellos de botella manuales<span class="src v">vídeo</span></li>
+<li>Montar una arquitectura multiagente porque suena bien. Para la mayoría de las tareas basta con un agente, una buena spec y buena verificación; cada agente más añade estado compartido y puntos de fallo<span class="src c">crítica</span></li>
+<li>Revisar solo «al nivel de criterios» y dejar de leer el código. Los datos de Faros de <a href="m1-harness-engineering-resumen.html">m1</a> (más bugs e incidentes por PR) dicen que el código sigue necesitando revisión según el riesgo<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el vídeo · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Qué es y qué no es</h2>
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">Agentic Engineer</span><h3>La persona</h3>El developer que diseña, coordina y supervisa sistemas donde varios agentes trabajan de forma autónoma. No escribe cada línea: define la arquitectura, cómo interactúan los agentes y qué criterios debe cumplir cada uno.</div>
+<div class="card"><span class="tag t-blue">Agente</span><h3>El software</h3>El sistema que percibe, decide y ejecuta.</div>
+<div class="card"><span class="tag t-warn">AI Engineer</span><h3>Otro rol</h3>Construye productos cuyo núcleo es la IA: chatbots, pipelines RAG, recomendadores. El Agentic Engineer usa agentes dentro del flujo de desarrollo. Son complementarios.</div>
+</div>
+<p class="mute" style="font-size:13px">Cita de Karpathy que usa como marco: el <i>vibe coding</i> sube el suelo (cualquiera construye software describiéndolo) y el <i>agentic engineering</i> sube el techo (mantiene la calidad profesional cuando el código lo escriben agentes).</p>
+
+<h2>Las responsabilidades que sustituyen a escribir código</h2>
+<div class="card"><ol>
+<li><b>Diseñar la arquitectura de agentes:</b> qué agentes hay, cómo se comunican, qué estado comparten y qué restricciones tiene cada uno (herramientas, permisos, tiempo, complejidad de tarea, modelo). Así, si algo falla, sabes en qué agente está.</li>
+<li><b>Escribir la spec</b> (<a href="m3.2-spec-driven-development-resumen.html">m3.2</a>).</li>
+<li><b>Configurar el contexto de cada agente</b> (<a href="m3.1-context-engineering-resumen.html">m3.1</a>).</li>
+<li><b>Poner guardarraíles.</b></li>
+<li><b>Revisar la salida contra los criterios.</b></li>
+</ol>
+<p class="mute" style="font-size:13px;margin:0">Y una transversal: medir y mejorar el sistema. El detalle de 2–5 está en Hacer.</p></div>
+
+<h2>Las cuatro habilidades que pide</h2>
+<div class="grid g2">
+<div class="card"><h3>1. Spec-Driven Development</h3>Contratos que cualquier agente pueda seguir sin inventarse casos límite ni generar código que haya que rehacer.</div>
+<div class="card"><h3>2. Context engineering</h3>Qué entra en el contexto de cada agente, cómo se actualiza a nivel de equipo según avanza el producto y qué se descarta para que no se degrade, por grande que sea la ventana.</div>
+<div class="card"><h3>3. Diseño de sistemas multiagente</h3>Módulos, contratos entre agentes y restricciones de coordinación y de permisos.</div>
+<div class="card"><h3>4. Validación y observabilidad</h3>Saber qué pedirle a cada agente y cómo comprobar automáticamente que lo hizo bien.</div>
+</div>
+
+<h2>Datos que cita</h2>
+<div class="card"><table>
+<tr><th>Dato</th><th>Fuente</th></tr>
+<tr><td>Las menciones a habilidades de IA agéntica en ofertas de empleo crecen más de un 280% en un año (unas 90.000 ofertas). Es mercado de EE. UU.</td><td>AI Index de Stanford</td></tr>
+<tr><td>El 47% de más de 1.000 developers vota «revisar y validar código generado por IA» como la habilidad más importante de los próximos años</td><td>Sonar</td></tr>
+<tr><td>Solo el 18% de las empresas tiene un marco de gobierno para el código generado por IA</td><td>Sonar</td></tr>
+<tr><td>El cliente de seguros de <a href="m1-harness-engineering-resumen.html">m1</a>, con un dato nuevo: 32.000 líneas de IA aceptadas en 30 días. Después pasaron a agentes especializados, documentación técnica en el repo, consultas sobre certificaciones ISO, pruebas de concepto en horas (Claude, Figma, Lovable) y MCPs</td><td>Cliente de LIDR</td></tr>
+</table></div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>El +280% es un crecimiento relativo sobre una base casi nula y en otro mercado. Que «llegue a España en unos meses» es una suposición.</li>
+<li>El 47% de Sonar es una mayoría relativa entre varias opciones, no un consenso. Y que solo el 18% tenga gobierno no implica que haya un 82% de puestos esperando: puede que lo asuma el tech lead sin cambiar de rol.</li>
+<li>Lo multiagente, que pone como primera responsabilidad, solo compensa cuando hay que separar permisos, contexto o quien construye de quien verifica (<a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2</a>).</li>
+</ul></div>
+
+</main>
+</body>
+</html>

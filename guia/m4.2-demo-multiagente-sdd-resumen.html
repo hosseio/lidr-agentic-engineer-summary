@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo SDD multiagente — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m4.1-demo-openspec-specboot-resumen.html">← m4.1 Demo OpenSpec + Specboot</a><a href="../index.html">Índice</a><a href="m5-harness-engineering-5-areas-resumen.html">m5 Las 5 áreas del arnés →</a></nav>
+
+<h1>Demo 2: SDD multiagente en producción</h1>
+<p class="sub">Con comandos propios de Claude Code, sin OpenSpec.</p>
+
+<div class="tldr">
+<b>Tesis:</b> el objetivo es que la calidad no dependa de quién coja la tarea, y para eso <b>no se deja ninguna decisión en manos de la IA</b>. Un agente potente cierra con el humano todas las decisiones y escribe un plan tan cerrado que dos implementadores harían lo mismo. Un agente más barato lo ejecuta como una receta y un tercero revisa línea a línea que se haya cumplido. El código se considera un producto derivado de la spec, así que cualquier cambio se hace en el contrato y nunca directamente en el código.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li><b>Refinar cerrando decisiones</b> (lo llama <i>decision-closed refinement</i>): el agente lee el código y un documento de arquitectura y te pregunta hasta que no queda nada abierto (¿endpoint nuevo o reutilizar el que hay?, ¿qué contrato si falla a medias?, ¿nombre exacto?, ¿qué prueba observable cierra la historia?). En cada pregunta propone una opción coherente con lo que ya existe, y tú la aceptas o la cambias<span class="src v">vídeo</span></li>
+<li>Pedir un <b>contrato técnico de alto nivel</b> y revisarlo y negociarlo antes de que se escriba la spec. Recoge el alcance, lo que queda fuera, las decisiones cerradas, el comportamiento correcto y de error, y el inventario de artefactos, <b>incluido lo que no cambia</b><span class="src v">vídeo</span></li>
+<li>Usar el modelo más potente para planificar y uno más barato (incluso local) para implementar, porque implementar se reduce a seguir la receta<span class="src v">vídeo</span></li>
+<li>Prohibir el lenguaje ambiguo en el plan (<i>if needed, if applicable, or, prefer, may be</i>). Si algo no se puede cerrar, el agente tiene que parar y preguntar antes de seguir<span class="src v">vídeo</span></li>
+<li>Mantener un <b>documento de arquitectura como memoria compartida</b> de unas 220 líneas (capas, dónde va cada cosa, flujos y tests) y actualizarlo al terminar cada feature, para que el siguiente agente no tenga que leerse todo el repo<span class="src v">vídeo</span></li>
+<li><b>Hacer que el agente se verifique contra algo real</b>, con tests de integración, smoke tests o E2E que toquen de verdad la BD o la API, y pedirle que siga iterando hasta que pasen<span class="src v">vídeo</span></li>
+<li>Tener aparte una guía de verificación que el agente carga solo cuando la necesita y que le dice qué tipo de test toca según la capa que cambie<span class="src v">vídeo</span></li>
+<li>Usar agentes separados para planificar, implementar y revisar, y repetir el ciclo de implementación y revisión hasta que el revisor no encuentre nada (normalmente basta con una o dos vueltas)<span class="src v">vídeo</span></li>
+<li>Generar un informe para la PR (<code>write-pr-report</code>) pensado para que un senior entienda qué ha cambiado<span class="src v">vídeo</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Refinar la historia en ChatGPT sin acceso al repo, porque sale una historia «buena» en abstracto que no encaja con tu sistema<span class="src v">vídeo</span></li>
+<li>Dejar que el implementador decida el diseño con instrucciones como «impleméntalo en este service», porque uno usará herencia y otro un patrón distinto<span class="src v">vídeo</span></li>
+<li>Corregir directamente el código o la spec. Los cambios se hacen volviendo al contrato de alto nivel o al refinamiento<span class="src v">vídeo</span></li>
+<li>Usar los unit tests como verificación del agente, porque con todo mockeado no sabes si Redis o la BD responden de verdad<span class="src v">vídeo</span></li>
+<li>Recurrir a E2E por defecto en cada cambio. Hay que seguir la escalera: primero unit, luego integración, después E2E y, solo si hace falta, smoke manual<span class="src v">vídeo</span></li>
+<li><b>Creer que el revisor valida el diseño.</b> El propio ponente dice que solo comprueba que se cumple la spec, no si el código o el diseño son correctos. Si la spec está mal, un implementador obediente y un revisor que solo mira la conformidad la ejecutan a la perfección. <b>La única revisión del diseño es la que hace el humano sobre el contrato</b>, así que no conviene hacerla por encima<span class="src c">crítica</span></li>
+<li>Prohibir tocar el código en cualquier caso, porque en un hotfix o un incidente lo vas a hacer. Hace falta una forma de llevar ese cambio de vuelta a la spec y al documento de arquitectura<span class="src c">crítica</span></li>
+<li>Creerse que el resultado es «mejor que cualquier programador senior» o que «dos programadores lo implementarían igual». Es un objetivo, no algo que se cumpla, y especificar de más le quita al implementador el criterio para darse cuenta de que el plan está mal<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el ponente · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>El ciclo y los ficheros</h2>
+<div class="grid g2">
+<div class="card"><h3>Fases</h3>
+<div class="flow" style="flex-direction:column">
+<div class="step"><b>User story</b>Incluso las dos frases vagas de un CEO</div>
+<div class="step"><b>Refinamiento con decisiones cerradas</b>Preguntas con sugerencias coherentes con el sistema<span class="gate">→ cero decisiones abiertas</span></div>
+<div class="step"><b>Contrato técnico de alto nivel</b>Lo revisa el humano. Aquí es donde se discute con la IA<span class="gate">→ aprobación humana</span></div>
+<div class="step"><b>Spec de implementación</b>Fichero, método, test y orden. Checklist con [x]<span class="gate">→ agente potente</span></div>
+<div class="step"><b>Implementación ↔ revisión</b>Agente barato y agente revisor, en bucle<span class="gate">→ hasta 0 hallazgos + smoke en verde</span></div>
+<div class="step"><b>Informe para la PR</b>Tests, docs, código, informe de tests y actualización de la propuesta</div>
+</div></div>
+<div class="card"><h3>Lo que hay en el repo (<code>flexo_app_backend</code>)</h3>
+<ul class="res">
+<li><span class="k">skill</span><div><code>.claude/skills/enrich-user-story</code><div class="d">El refinamiento con decisiones cerradas</div></div></li>
+<li><span class="k">skill</span><div><code>.claude/skills/write-pr-report</code><div class="d">Resumen de los commits para la PR</div></div></li>
+<li><span class="k">doc</span><div><code>docs/agent_architecture.md</code><div class="d">Memoria compartida (unas 220 líneas)</div></div></li>
+<li><span class="k">doc</span><div><code>docs/ai_planning_mode_instructions.md</code><div class="d">Instrucciones del agente que planifica</div></div></li>
+<li><span class="k">doc</span><div><code>docs/agent_verification_guide.md</code><div class="d">Escalera de verificación y comandos</div></div></li>
+<li><span class="k">dir</span><div><code>docs/pr_reports/</code><div class="d">Informes de PR generados</div></div></li>
+</ul></div>
+</div>
+
+<h2>Reglas que enseña en pantalla</h2>
+<div class="grid g2">
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start"><code>ai_planning_mode_instructions.md</code></span>
+<pre class="prompt"><span class="h">High-Level Contract Decision Closure Rule (Mandatory)</span>
+The High-Level Technical Contract must contain only closed, unambiguous decisions.
+
+Forbidden:
+- "if needed"   - "if applicable"   - "or"   - "prefer"   - "may be"
+
+Rules:
+1. Every behavior-affecting aspect must be resolved to a single approach.
+2. If not, ask a blocker question.
+3. Validation must not depend on future decisions.
+4. Ownership must not be ambiguous.
+5. Test requirements must be unconditional.
+6. Naming must be consistent across the contract:
+   - The same component (service, mapper, route, schema) must have a single name.</pre>
+<div class="why">El contrato también incluye secciones fijas: <i>artifact inventory, source of truth, mapping ownership, error and fallback behavior, validation strategy, risks</i>. Además, si el usuario no indica cómo verificar el cambio, el agente no puede continuar y tiene que preguntar.</div>
+</div>
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start"><code>agent_verification_guide.md</code></span>
+<pre class="prompt"><span class="h">## Verification Strategy</span>
+Prefer this order:
+1. unit tests for local contract/rule changes,
+2. integration tests for multi-layer or repository/API behavior,
+3. end-to-end tests for real routing, real vector DB, real LLM,
+   or final user-visible behavior,
+4. manual smoke/debug commands only when tests are too indirect
+   or when you need to inspect live payloads.
+
+Do not default to E2E for every change.
+Do use E2E when prompt behavior, retrieval classification,
+streaming parity, or vector DB behavior is the real success criterion.
+
+<span class="h">## Quick Map</span>
+### I changed pure logic or parsing
+Use: poetry run pytest -q --no-cov tests/unit</pre>
+<div class="why">Lo enlaza desde el documento de arquitectura y el agente lo lee solo cuando tiene que decidir qué verificar. Es carga bajo demanda, la misma idea que la carga por capas de ICM (Interpretable Context Methodology).</div>
+</div>
+</div>
+
+<h2>m4.1 frente a m4.2</h2>
+<div class="card"><table>
+<tr><th></th><th>m4.1 · OpenSpec + Specboot</th><th>m4.2 · Comandos propios</th></tr>
+<tr><td>Refinamiento</td><td><code>/enrich-us</code> rellena el ticket en un solo paso</td><td>Pregunta a pregunta, con sugerencias, hasta no dejar decisiones abiertas</td></tr>
+<tr><td>Punto de control humano</td><td>Revisar los 4 artefactos antes de <code>/apply</code></td><td>Contrato de alto nivel antes de la spec. Es más corto y más fácil de revisar</td></tr>
+<tr><td>Agentes</td><td>Uno solo para todo</td><td>Planificador potente, implementador barato y revisor independiente</td></tr>
+<tr><td>Verificación</td><td><code>/verify</code> del mismo agente + review de CodeRabbit en la PR</td><td>Test de integración o smoke obligatorio + bucle con el revisor</td></tr>
+<tr><td>Memoria del proyecto</td><td><code>specs/</code> archivadas por dominio</td><td><code>agent_architecture.md</code> actualizado en cada feature</td></tr>
+<tr><td>Ideal para</td><td>Equipos que quieren un estándar compartido desde el primer día</td><td>Cuando el coste de los errores manda y tienes criterio para montarte el proceso</td></tr>
+</table></div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>Las ideas que más merece la pena copiar son tres: <b>revisar un contrato corto</b> antes de que se escriba la spec larga (resuelve el problema de tener que revisar las 1000 líneas de <a href="m3.4-detallar-tareas-resumen.html">m3.4</a>), la <b>lista de palabras prohibidas</b> y la <b>escalera de verificación</b>.</li>
+<li>Con Claude Code se puede montar tal cual: subagentes con distinto modelo para planificar, implementar y revisar, skills para refinar la historia y redactar el informe de la PR, y documentos que se cargan bajo demanda enlazados desde <code>CLAUDE.md</code>.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo detallar tareas para programar con IA — resumen condensado</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/theme.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m3.3-elegir-framework-sdd-resumen.html">← m3.3 Elegir framework SDD</a><a href="../index.html">Índice</a><a href="m4.1-demo-openspec-specboot-resumen.html">m4.1 Demo OpenSpec + Specboot →</a></nav>
+
+<h1>Cómo detallar tareas para programar con IA</h1>
+
+<div class="tldr">
+<b>Tesis:</b> aunque el contexto del proyecto sea perfecto, si la tarea está mal descrita el resultado será pobre. Por eso, antes de planificar, se <b>enriquece el ticket</b> con un comando: la IA hace de responsable de producto con conocimiento técnico y convierte una historia de usuario de una línea en un contrato autocontenido de cientos de líneas. Ese documento es la referencia para implementar, para la code review y para pedir cuentas, haya escrito el código la IA o una persona.
+</div>
+
+<h2>Qué hacer y qué evitar</h2>
+<div class="dd">
+<div class="col do"><h3>Hacer</h3><ul>
+<li>Que la IA acabe trabajando sobre <b>una sola cosa, lo más aislada posible</b>. Da igual si partes de un documento de requisitos de producto (PRD), de una épica o de una historia: refina hasta llegar a tareas atómicas<span class="src v">vídeo</span></li>
+<li>Hacer una rama o un commit por tarea atómica, según vuestro flujo de Git, y dejarlo escrito en los standards para que el agente lo siga<span class="src v">vídeo</span></li>
+<li>Enriquecer cada historia antes de planificar, de modo que incluya los campos y sus restricciones sacados del modelo de datos, el endpoint completo (ruta, content type, body y respuesta para cada caso), los ficheros que hay que tocar en cada capa, las validaciones, cómo se muestran los errores en cliente y servidor, la seguridad, los tests y los requisitos no funcionales<span class="src v">vídeo</span></li>
+<li>Escribir el ticket con un objetivo claro: que quien lo implemente sea <b>totalmente autónomo</b> y no tenga que volver con dudas ni a otro desarrollador ni a producto<span class="src v">vídeo</span></li>
+<li>Guardar en el ticket la versión original junto a la enriquecida y moverlo a una columna de «pendiente de validar el refinamiento», para que alguien lo revise antes de empezar<span class="src v">vídeo</span></li>
+<li>Leer el ticket enriquecido línea a línea con criterio técnico, por ejemplo comprobando que exige que el salario mínimo no supere al máximo. Ahí es donde aportas valor como ingeniero<span class="src v">vídeo</span></li>
+<li>Usar los criterios de aceptación, escritos en lenguaje natural, para que negocio entienda el coste real de un cambio y vea que «no es solo cambiar el color del botón»<span class="src v">vídeo</span></li>
+</ul></div>
+<div class="col dont"><h3>Evitar</h3><ul>
+<li>Commits de 10.000 líneas que mezclan frontend, backend, tests y QA, porque se pierde la trazabilidad y es imposible aislar un fallo<span class="src v">vídeo</span></li>
+<li>Leer en diagonal el ticket enriquecido: es largo a propósito, y si nadie lo revisa de verdad deja de ser un contrato<span class="src v">vídeo</span></li>
+<li>Dar cosas por sobreentendidas, como que «si hay validadores habrá tests y el frontend mostrará los errores». Si no está escrito, el agente no lo hará<span class="src v">vídeo</span></li>
+<li>Escudarte en que «lo ha hecho la IA», porque el responsable de entregar calidad sigues siendo tú<span class="src v">vídeo</span></li>
+<li><b>Specs que describen lo que ya existe en lugar de lo que debe pasar:</b> el ticket enriquecido de la demo dice «has been implemented» y «Authentication: not implemented, marked as public». Si la IA lo deduce del código actual, puede convertir un agujero de seguridad que ya existe en un requisito aprobado<span class="src c">crítica</span></li>
+<li>Dejar que el comando escriba en Jira sin revisión, porque modifica un ticket que también lee producto. Es mejor que proponga el cambio y que una persona lo confirme<span class="src c">crítica</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">vídeo</span> lo dice el ponente · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
+
+<h2>Prompt: <code>enrich-us.md</code> (comando de Cursor)</h2>
+<div class="card pcard">
+<pre class="prompt">Please analyze and fix the Jira ticket: $ARGUMENTS.
+
+Follow these steps:
+
+1. Use Jira MCP to get the ticket details, whether it is the ticket id/number, keywords referring
+   to the ticket or indicating status, like "the one in progress"
+2. You will act as a product expert with technical knowledge
+3. Understand the problem described in the ticket
+4. Decide whether or not the User Story is completely detailed according to product's best
+   practices: Include a full description of the functionality, a comprehensive list of fields to be
+   updated, the structure and URLs of the necessary endpoints, the files to be modified according to
+   the architecture and best practices, the steps required for the task to be considered complete,
+   how to update any relevant documentation or create unit tests, and non-functional requirements
+   related to security, performance, etc
+4. If the user story lacks the technical and specific detail necessary to allow the developer to
+   be fully autonomous when completing it, provide an improved story that is clearer, more specific,
+   and more concise in line with product best practices described in step 4. Use the technical
+   context you will find in <span class="ref">@documentation</span>. Return it in markdown format.
+5. Update ticket in Jira, adding the new content after the old one and marking each section with
+   the h2 tags [original] and [enhanced]. Apply proper formatting to make it readable and visually
+   clear, using appropriate text types (lists, code snippets...).
+6. If the ticket status was "To refine", move the task to the "Pending refinement validation"
+   column.</pre>
+<div class="why"><b>Claves:</b> obtiene el ticket por MCP (<a href="https://github.com/sooperset/mcp-atlassian">mcp-atlassian</a>), ya sea por ID o por descripción, como «el que está en curso». Define una checklist explícita de lo que debe tener una historia completa, usa como contexto los docs de m3.1 y guarda juntas la versión original y la enriquecida para que se pueda auditar el cambio. Al lado, en <code>.cursor/commands/</code>, se ven los demás comandos del flujo: <code>plan-backend-ticket</code>, <code>plan-frontend-ticket</code>, <code>develop-backend</code>, <code>develop-frontend</code>, <code>update-docs</code> y <code>meta-prompt</code>.</div>
+</div>
+
+<h2>Antes y después del ejemplo (historia de usuario: actualizar una posición)</h2>
+<div class="grid g2">
+<div class="card"><span class="tag t-warn">Original</span><h3>Una línea</h3>«As a recruiter, I want to update details of open positions, so that I can maintain accurate…» y una descripción breve con algunos campos. No tenía nada técnico, ni siquiera cómo se vería en el frontend.</div>
+<div class="card"><span class="tag t-ok">Enriquecida (~385 líneas)</span><h3>Contrato</h3>
+<ul><li>Campos obligatorios y opcionales con tipos, límites y enums, sacados de <code>schema.prisma</code></li><li>Endpoint PUT con su body y la respuesta para cada caso</li><li>Cambios en el backend capa a capa: controller, service, validador, modelo, guardado con el ORM y ruta</li><li>Reglas de negocio, como que el salario mínimo no supere al máximo, que también se convierten en mensajes de error en la interfaz y en tests</li><li>Seguridad, mantenibilidad, escalabilidad y decisiones de implementación (actualizaciones parciales, valores nulos, formato de fechas)</li></ul></div>
+</div>
+
+<h2>Lectura crítica</h2>
+<div class="card"><ul>
+<li>El comando es corto, reutilizable y fácil de adaptar a Claude Code (<code>.claude/commands/</code>) con el MCP de Atlassian.</li>
+<li>El ponente pide tareas lo más atómicas posible y, a la vez, contratos de 1000 líneas por tarea, sin ver que las dos cosas chocan. Si una tarea atómica necesita 1000 líneas para explicarse, o no es atómica o la spec está copiando contexto que ya está en los standards. Pide que el ticket <b>enlace</b> a ese contexto en lugar de copiarlo.</li>
+</ul></div>
+
+</main>
+</body>
+</html>
