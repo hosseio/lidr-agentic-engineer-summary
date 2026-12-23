@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spec-Driven Development — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m3.2-spec-driven-development-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m3.1-context-engineering-resumen.html">← m3.1 Context Engineering</a><a href="../../index.html">Index</a><a href="m3.3-elegir-framework-sdd-resumen.html">m3.3 Choosing an SDD framework →</a></nav>
+
+<h1>Spec-Driven Development: the specification as a contract</h1>
+<p class="sub">Video “The mandatory contract for coding with AI: Spec-Driven Development”.</p>
+
+<div class="tldr">
+<b>Thesis:</b> if generating code costs almost nothing, the hard part becomes <b>agreeing on what gets built and checking that it was built</b>. SDD (Spec-Driven Development) puts a formal, versioned specification at the center, serving as the source of truth for designing, implementing and validating. That spec is also the <b>contract</b> between product and the developer responsible for whatever the AI does. Without it, the code grows without anyone being able to trace what was agreed.
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Design exhaustively before implementing, with the technical design step by step, so whoever implements it can work without coming back with questions<span class="src v">video</span></li>
+<li>Write acceptance criteria with success and error cases, both functional and <b>non-functional</b> (performance, security, accessibility)<span class="src v">video</span></li>
+<li>State which tests validate each criterion, because what was agreed has to be checkable<span class="src v">video</span></li>
+<li>Store the spec in the repo or in the ticket and update it every time the feature changes<span class="src v">video</span></li>
+<li>In brownfield, describe each change as a delta over the existing spec and merge it into the spec when closing it, as OpenSpec does<span class="src v">video</span></li>
+<li>Take responsibility for what is generated with AI, as if you had written it yourself<span class="src v">video</span></li>
+<li>Make as much of the spec executable as possible, with OpenAPI or AsyncAPI, contract tests or BDD (Behavior-Driven Development) examples, so it checks itself<span class="src c">critique</span></li>
+<li>Plan how to go back: if the implementation shows the spec was wrong, change the spec first and then the code<span class="src c">critique</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li><b>Mistaking the chat's task list for SDD:</b> if it is not stored anywhere, there is no contract<span class="src v">video</span></li>
+<li>Ambiguous or vague specs, because the AI drifts, hallucinates or gives a generic answer<span class="src v">video</span></li>
+<li>Generating code you cannot validate, because without traceability you end up with inconsistent code nobody knows the origin of<span class="src v">video</span></li>
+<li>Using Spec Kit on a brownfield project, or BMAD if you don't need that much complexity (the speaker's opinion)<span class="src v">video</span></li>
+<li>Mistaking long for exhaustive: verbose AI-generated specs wear out the reviewer, and review becomes the new bottleneck<span class="src c">critique</span></li>
+<li>Working waterfall-style, freezing the spec even when the implementation shows it was wrong<span class="src c">critique</span></li>
+<li>Taking the Markdown spec as a guarantee, because without tests that check it, it guarantees nothing<span class="src c">critique</span></li>
+<li>Writing one spec per feature without accounting for what changes across services, such as contract compatibility, deployment order or migrations<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video</span> stated by the speaker · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>Definition in three words</h2>
+<div class="formula">
+<span class="p">Exhaustive</span><span class="op">→</span>
+<span class="p gold">Contract</span><span class="op">←</span>
+<span class="p">Verifiable</span>
+</div>
+<p class="mute" style="font-size:13px;margin-top:8px">AI takes part in designing, implementing and validating, but the developer is still the one responsible; that is why the weight is on the tests.</p>
+
+<h2>Resource: from the classic SDLC to the automated one</h2>
+<div class="grid g2">
+<figure><a href="../assets/img/m3.2-sdlc-clasico-vs-automatizado.webp"><img src="../assets/img/m3.2-sdlc-clasico-vs-automatizado.webp" alt="From the classic SDLC to the automated SDLC"></a></figure>
+<div class="card"><h3>What the infographic says</h3>
+<p>The development cycle (SDLC, Software Development Life Cycle) goes from 6 phases to 4: <b>analysis and design</b>, where the human works with the spec; <b>implementation, testing and deployment</b>, together in a single block done by AI; <b>real testing and feedback</b>; and <b>delivery and maintenance</b>.</p>
+<p><span class="src c" style="margin:0">critique</span> By putting testing in the same block as implementation, the author of the code ends up validating itself. Verification has to be independent: tests derived from the spec and written before the code (the TDD from <a href="m3.1-context-engineering-resumen.html">m3.1</a>), and a human review against the contract.</p></div>
+</div>
+
+<h2>Tools according to the speaker</h2>
+<div class="card"><table>
+<tr><th>Tool</th><th>Strong at</th><th>Drawback according to the speaker</th></tr>
+<tr><td><b>Kiro</b></td><td>It was the first copilot with this approach: it asks design questions, stores complete, self-contained specs in the repo, and keeps the history</td><td>Poorly suited to evolving features that already exist</td></tr>
+<tr><td><b>Spec Kit</b> (GitHub)</td><td>Widely adopted thanks to the reach of GitHub and VS Code</td><td>Designed for projects starting from scratch (greenfield). Its folder structure and workflow fit poorly in brownfield</td></tr>
+<tr><td><b>BMAD</b></td><td>Covers everything</td><td>Too complex</td></tr>
+<tr><td><b><a href="https://github.com/Fission-AI/OpenSpec" style="color:inherit">OpenSpec</a></b> <span class="tag t-ok" style="margin:0 0 0 4px">chosen</span></td><td><b>Brownfield.</b> It treats each change as a <i>delta</i> over an existing feature and, when done, merges it into the spec, which keeps reflecting the current state</td><td>—</td></tr>
+</table></div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li><b>It is not new:</b> design docs, RFCs, ADRs (Architecture Decision Records), the API-first approach, BDD with Gherkin and Design by Contract already existed. What changes is who executes the spec, not the idea. Where it does get it right is where it puts the effort: if generating code costs almost nothing, what is scarce is designing and verifying.</li>
+<li>Storing the spec as current state and each change as a delta is the same idea as DB migrations or event sourcing, applied to requirements. It is the best idea in the video for brownfield, which is almost all real work.</li>
+<li>An exhaustive spec reduces hallucinations, but does not eliminate them. The tool comparison is opinion, with no criteria or metrics.</li>
+</ul></div>
+
+<h2>Side note · not in the video</h2>
+<div class="aside">
+<h3>How each tool organizes it (according to its documentation; check it against the version you use)</h3>
+<p><b>OpenSpec:</b> <code>openspec/specs/</code> holds the current state of each capability, and <code>openspec/changes/&lt;cambio&gt;/</code> holds each change in progress (<code>proposal.md</code>, <code>tasks.md</code>, an optional <code>design.md</code> and the spec deltas, with requirements marked as ADDED, MODIFIED or REMOVED). The cycle is propose, apply and archive, and on archiving the delta is merged into <code>specs/</code>.</p>
+<p><b>Spec Kit:</b> starts from a project “constitution” and follows the specify, plan, tasks and implement flow, with one folder per feature. That is why it leans greenfield: each feature is a new document, not a delta over the previous one.</p>
+<p><b>Kiro:</b> each spec has a <code>requirements.md</code> (requirements in EARS notation), a <code>design.md</code> and a <code>tasks.md</code>.</p>
+<p><b>Relationship with ICM</b> (Interpretable Context Methodology, see the <a href="m3.1-context-engineering-resumen.html">note in m3.1</a>): a change's folder in OpenSpec is exactly what ICM calls a stage with its outputs on disk, which can be edited. If you combine SDD with the context from m3.1, the spec is the input to each task and the standards are the references that get loaded.</p>
+</div>
+
+</main>
+</body>
+</html>

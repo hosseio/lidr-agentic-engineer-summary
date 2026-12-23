@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Goal-Driven Development — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m7-goal-driven-development-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m6-jev-ahorro-tokens-resumen.html">← m6 Jev and token savings</a><a href="../../index.html">Index</a><a href="m8-software-factory-cloud-agents-resumen.html">m8 Software factory →</a></nav>
+
+<h1>Goal-Driven Development: tell it when it is done</h1>
+<p class="sub">Video “Output vs outcome in AI: the real requirements of Goal-Driven Development” and the module reading. The <code>/factory</code> demo is in <a href="m8-software-factory-cloud-agents-resumen.html">m8</a>.</p>
+
+<div class="tldr">
+<b>Gist:</b> instead of telling the agent which steps to follow, you give it a <b>verifiable goal</b> (what is measured, with what threshold and with what command) and the agent iterates until it meets it. The loop stops when the result is validated, not when code has been written. It does not replace SDD: the spec says what to build and the goal says when it is done, and the harness checks it. Today it is only viable with <b>output</b> goals (a test, a benchmark), not <b>outcome</b> goals (the business improving).
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Write the goal with a metric, a threshold and a check command. For example: “the list responds in under 200 ms with 10,000 rows, measured with the repo's benchmark”<span class="src v">reading</span></li>
+<li>Keep tests and CI configuration out of the agent's reach, and verify with checks it cannot modify<span class="src v">reading</span></li>
+<li>Set a per-task maximum of attempts, time and cost, and have it stop at the limit and explain what it tried<span class="src v">reading</span></li>
+<li>For business goals: give the agent access to the metrics (Mixpanel, Google Analytics, Stripe) and leave a reminder to review them once the change has been in production for a while. Deciding whether the goal was met is up to product<span class="src v">reading</span></li>
+<li>Put the work through three gates before a person looks at it: mandatory tests (unit and E2E within the SDD flow), adversarial review by a separate subagent during apply, and <code>/verify</code> with no critical issues. Then a PR with code review in CodeRabbit or Cursor Bugbot<span class="src v">reading</span></li>
+<li>Each parallel task in its own git worktree, so they do not step on each other<span class="src v">reading</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Vague goals (“improve the list's performance”): the agent does not know when it is done and you cannot verify it<span class="src v">reading</span></li>
+<li>Letting the agent judge its own work (“make the tests pass” with permission to edit any file): it comes back all green because it touched the check, and the bug is still there<span class="src v">reading</span></li>
+<li>Unbounded loops: ten tasks in the cloud and one with an impossible goal iterates nonstop, and spending skyrockets while you are away<span class="src v">reading</span></li>
+<li>Letting the AI iterate alone on an outcome: if conversion does not improve, the loop does not go back to implementation, it goes back to deciding what to do, and that is a product decision<span class="src v">video</span></li>
+<li>Trusting that the chosen threshold is the right one. A 200 ms benchmark with 10,000 rows can be met with a cache that breaks consistency: the goal must also include what must not break<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video / reading</span> stated in the video or the module reading · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>Output versus outcome</h2>
+<div class="card"><table>
+<tr><th></th><th>Output</th><th>Outcome</th></tr>
+<tr><td><b>What it is</b></td><td>What you deliver: code, a PR, a feature</td><td>What changes in the business because you delivered it</td></tr>
+<tr><td><b>Example</b></td><td>“The checkout page loads in under 1.5 s in the performance test”</td><td>“We convert more in the cart”</td></tr>
+<tr><td><b>Who checks it</b></td><td>A command or a test, in minutes</td><td>Real user data, in days or weeks</td></tr>
+</table>
+<p style="margin:10px 0 0">The outcome does not close the loop on the same day for three reasons. The agent usually has no access to the data. Even if it does, the data does not exist when development ends: it takes between 15 days and a month of usage. And if the metric does not improve, you do not repeat the implementation: you have to decide something else (a banner, faster loading, another payment method). <b>Human judgment still defines what must be achieved; the agent can propose alternatives.</b></p></div>
+
+<h2>The loop</h2>
+<div class="grid g2">
+<div class="card"><h3>Spec-driven</h3>You describe what to build → the agent follows the spec → <b>you check it</b>.</div>
+<div class="card"><h3>Goal-driven</h3>You set a verifiable goal → the agent iterates until it meets it → <b>the harness checks it</b>.</div>
+</div>
+<div class="flow" style="flex-direction:column;margin-top:14px">
+<div class="step"><b>1. You define the goal and how it is checked</b>Metric, threshold, command and limits on attempts, time and cost</div>
+<div class="step"><b>2. The agent implements</b>On top of the SDD spec</div>
+<div class="step"><b>3. It runs the check</b>Tests, <code>/verify</code> and the goal criteria<span class="gate">→ if it fails, fix and repeat</span></div>
+<div class="step"><b>4. If it passes, it stops and delivers</b>PR with automated code review</div>
+<div class="step"><b>5. After launch, product decides</b>Whether the business goal was met</div>
+</div>
+
+<h2>Software factory: several goals in parallel</h2>
+<div class="card">
+<p>This is the closest thing to GDD that LIDR uses today. With the <code>/factory</code> skill, the agent works Jira tasks until they pass verification:</p>
+<ol>
+<li><b>Well-defined plan:</b> a tuned version of the grill-me skill combined with enrich-prd.</li>
+<li><b><code>/factory</code>:</b> with jira-tasks it picks up the tasks in “ready to do”; with jira-bugs, the bugs.</li>
+<li><b>Subagents per phase:</b> one for each OpenSpec and apply phase, at least throughout the review.</li>
+<li><b>Loop until met:</b> it iterates until it passes the <code>/verify</code> criteria.</li>
+</ol>
+<p class="mute" style="font-size:13px;margin:0">The loop does not end while <code>/verify</code> flags critical issues; warnings and suggestions do not block it. With several tasks at once and nobody watching, a vague or unbounded goal multiplies.</p>
+</div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li>The valuable part is the honesty of the approach: “pure GDD” on business outcomes is not viable today, and what works is output plus validation in a loop. At heart it is TDD or <i>fitness functions</i> applied to the agent, under a new name.</li>
+<li>The three traps are the usual ones with automated optimization: <i>specification gaming</i> (the agent moves the goalposts) and loops without a budget. The key defense is keeping the check outside the agent's write scope. It is best done with permissions, not just instructions (see the note on permissions in <a href="m5-harness-engineering-5-areas-resumen.html">m5</a>).</li>
+<li>“Warnings do not block” is reasonable to keep the loop from getting stuck, but in parallel they pile up without anyone reading them. Someone needs to review them in batches.</li>
+<li>It is the unattended version of <a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2</a>: same split of agents and same verification ladder, now with several tasks at once and no human at each step.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

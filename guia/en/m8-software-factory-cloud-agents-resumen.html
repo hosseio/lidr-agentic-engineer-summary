@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Software factory, cloud agents, and automated review — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m8-software-factory-cloud-agents-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m7-goal-driven-development-resumen.html">← m7 Goal-Driven Development</a><a href="../../index.html">Index</a><span class="off">m9 →</span></nav>
+
+<h1>Software factory: from a closed plan to a PR without touching code</h1>
+<p class="sub">Video “Software factories, cloud agents, and Goal-Driven Development: this is how we'll code in 2027”, about a real project in production (Peripheral). The demo's skills are in <a href="https://github.com/LIDR-academy-temp/lidr-specboot">lidr-specboot</a>.</p>
+
+<div class="tldr">
+<b>Gist:</b> GDD on business outcomes is still a utopia. What works today is the <b>software factory</b>. A person closes an exhaustive plan (a story enriched with tests, security, and contracts). Then <code>/factory PER-10</code> runs it on its own in a cloud agent: it creates a worktree, implements, generates and runs the tests, updates the documentation, and enters a loop of adversarial review plus <code>/verify</code> until nothing critical remains. The person steps back in for planning, to read the final summary, and to decide on the PR.
+</div>
+
+<div class="card" style="border-color:var(--warn);margin-top:14px"><span class="tag t-warn">Check before copying</span>
+<ul>
+<li><b>The video and the skill don't agree on when the loop stops.</b> The video says a person steps in after three failed attempts. The skill has no maximum attempts, time, or cost: it iterates until nothing CRITICAL remains and only stops if two consecutive iterations give the same result with no changes. The demo needed six adversarial reviews. It's the unbounded-loop trap that <a href="m7-goal-driven-development-resumen.html">m7</a> warns against: add the limit yourself before launching parallel queues.</li>
+<li><b>“70 PRs in 48 hours” doesn't square with “we have no review bottleneck”</b> when only one person approves the merges. No reverts, incidents, token cost, or count of PRs that were for the harness itself are given.</li>
+<li><b>The 640× curve (Capers Jones) is disputed:</b> the data is from the '80s and '90s, and other authors question whether the multiples generalize. The idea that fixing earlier is cheaper holds; the exact figure doesn't.</li>
+<li><b>“Revolut's Minions” are Stripe's:</b> it's a slip in the video.</li>
+</ul></div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Invest human time in the plan: the enriched story should include data model, migration, endpoint contract with its errors, affected files, non-functional requirements (security, accessibility, observability), E2E cases, definition of done, and open questions. If the tasks end up so atomic that “Haiku could do them”, you don't need a frontier model<span class="src v">video</span></li>
+<li>Review and adjust the test cases during planning: add the ones you remember from past bugs. That way the machine learns which cases you want next time<span class="src v">video</span></li>
+<li>Have the review done by a subagent other than the one that implemented, which only knows what was asked and what code came out, and which reruns the tests the implementer claims passed<span class="src v">video + repo</span></li>
+<li>Add mutation testing to check that the tests catch real failures and don't just execute the code<span class="src v">video</span></li>
+<li>Before moving agents to the cloud: a reproducible environment, minimal permissions at first, secrets out of the code (in the environment configuration), a cost limit, and tests that can run without your machine<span class="src v">video</span></li>
+<li>A fixed database seed, restored when the tests finish, so they always run against the same state<span class="src v">video</span></li>
+<li>Try the factory with one task, then another, and only then launch queues of 10–20 in parallel<span class="src v">video</span></li>
+<li>For small changes to the harness itself, a lighter skill (<code>quick-change</code>) that only generates release notes, instead of the full OpenSpec flow<span class="src v">video</span></li>
+<li>Collect non-blocking warnings and suggestions with a weekly scheduled task<span class="src v">video</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Letting the AI iterate on its own toward a business goal when the first hypothesis fails. What to do then is a product decision<span class="src v">video</span></li>
+<li>Moving to the cloud an environment with poorly governed access to the repo and secrets. Leaked OpenAI or Anthropic keys get resold and burn tens of thousands of euros a day<span class="src v">video</span></li>
+<li>Copying other people's skills without testing them or adapting them to your conventions: “that's not being an agentic engineer”<span class="src v">video</span></li>
+<li>Marking a test as done when it failed or didn't run, or exiting the loop because “the happy path works”<span class="src v">repo</span></li>
+<li>Using the Jira queue with broader statuses or types than the defined ones, or resuming previous worktrees<span class="src v">repo</span></li>
+<li>Launching the factory without a limit on attempts, time, and cost: the skill doesn't include one<span class="src c">critique</span></li>
+<li>Having a single person approve dozens of PRs a day: the bottleneck concentrates on whoever decides the merge<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video / repo</span> stated in the video or the repo's skill · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>1. The software factory</h2>
+<div class="flow" style="flex-direction:column">
+<div class="step"><b>1. Exhaustive plan</b><code>/explore</code> (OpenSpec) to pin down the idea and <code>/enrich-us</code> for the full technical story<span class="gate">→ human review: product + development + QA</span></div>
+<div class="step"><b>2. <code>/factory</code> implements</b>Worktree, branch with the Jira key, code, unit and E2E tests, mutation tests, reports, and updated documentation</div>
+<div class="step"><b>3. Verification loop</b>A different agent reviews; if it fails, it goes back to implementation. It ends with a short report</div>
+<div class="step"><b>4. Deployment</b>PR with CI, spec archived, and the Jira ticket moved to “In review” and then to “Done” on merge</div>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>How the <code>factory</code> skill is built (repo, v1.5.0)</h3><ul>
+<li><b>Where it gets tasks, by priority:</b> queue keyword (<code>jira-tasks</code> or <code>jira-bugs</code>, which run an exact JQL on the “Ready to do” status), a specific ticket, explicit arguments, or the queue file <code>parallel-tasks.md</code>. With an empty queue it stops and reports it; it doesn't look for substitute work.</li>
+<li><b>Greenfield mode with Jira:</b> the ticket is the only source of truth. It forbids looking at other worktrees, branches, or the OpenSpec history, and in the specs it only writes ADDED requirements. That keeps it from “reusing” half-done work.</li>
+<li><b>Per-task pipeline:</b> <code>using-git-worktrees</code> → backup of the development database → <code>enrich-us</code> → <code>openspec new</code> → <code>openspec ff</code> → <code>apply</code> → <code>adversarial-review</code> → <code>verify</code>. It doesn't archive or commit.</li>
+<li><b>Gates:</b> before closing <code>tasks.md</code> it requires the mandatory sections (§9 unit tests, §10 curl, §11 Playwright if there's UI, §16 API and data model documentation), each with its report in <code>reports/</code>. It runs <code>openspec validate --strict</code>.</li>
+<li><b>Loop exit:</b> all boxes checked and zero CRITICAL in <code>/verify</code>. WARNING and SUGGESTION don't restart the loop. It only stops earlier if two consecutive iterations give the same CRITICAL items without anything having changed. With <code>no-loop</code> it does a single pass.</li>
+<li><b>Adversarial review:</b> each iteration uses a new subagent. Since each task's subagent can't launch others, it notifies the coordinator, and the coordinator launches the reviewer, without passing it the diff or a summary: only the worktree, the change, and the Jira id.</li>
+<li><b>Models:</b> <code>enrich-us</code> and <code>ff</code> with Opus and high reasoning; the model is set when the subagent is launched, never with a later message.</li>
+</ul></div>
+
+<div class="card" style="margin-top:14px"><h3>The adversarial reviewer (<code>adversarial-review</code> skill)</h3>
+<p style="margin:0 0 8px">First it reads the spec and extracts the acceptance criteria and what's out of scope. Then it reads the code or the PR and, for each criterion, looks for how it could fail even though the author thinks it passes: invalid input, partial failure, double submit, stale cache, wrong role, race, empty state, or huge payload. It checks the negative cases (IDOR, replay), whether the tests really prove the criterion, and runs mutation testing on the changed files.</p>
+<p class="mute" style="font-size:13px;margin:0">It classifies findings as Blocker, Major, Minor, or Question, and indicates whether the fix goes in code, tests, spec, or documentation. The verdict is PASS, PASS WITH GAPS, or FAIL. One useful rule: no praise to balance out the criticism.</p></div>
+
+<h2>2. Cloud agents</h2>
+<div class="grid g2">
+<div class="card"><h3>What it brings</h3><ul>
+<li>Parallelizing 20 or 30 tasks, without depending on your machine's CPU or RAM.</li>
+<li><b>A standard execution environment for the whole team:</b> someone new can open verified PRs from day one. For him this is the most important part.</li>
+<li>Following progress from your phone (Claude Code, Codex, or Cursor app).</li>
+</ul></div>
+<div class="card"><h3>Risks and checklist</h3><ul>
+<li>Risks: access to the repo and secrets, unbounded cost, and changes pushed without supervision.</li>
+<li>Checklist: reproducible environment · minimal permissions · secrets out of the code · cost limit · tests runnable without your machine.</li>
+</ul></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Setting it up</h3>
+<p style="margin:0 0 8px"><b>Claude:</b> cloud icon → new environment. You choose the name and the repos, the network is restricted by default, and you add the secrets, a setup script, and the environment variables. If you're unsure, Claude analyzes the repo and proposes the configuration. <b>Cursor:</b> <code>cursor.com/dashboard</code> → Cloud Agents → New environment. You can upload an <code>environment.json</code> or let an agent generate it along with two scripts, one for installation and one for startup.</p>
+<pre class="prompt">/env-setup Use the build migration guide to get this environment working with builds and verify the successful build in a fresh agent.
+
+If environment-info shows a DB-managed environment and configuration changes were required, call cursor-cloud-propose-environment-json with the final scripts and successful build_id so I can review and save them.
+
+Use cursor-cloud-request-environment-setup-actions for required secrets, test logins, network changes, or external actions before continuing.</pre>
+<p class="mute" style="font-size:13px;margin:6px 0 0">Prompt Cursor uses to generate the environment.</p></div>
+
+<h2>3. Layered automated review</h2>
+<div class="grid g2">
+<div class="card"><h3>Verification ladder (from cheap and deterministic to expensive and judgment-based)</h3><table>
+<tr><th>#</th><th>Layer</th><th>What it adds</th></tr>
+<tr><td>01</td><td>Linters + security scanning</td><td>Fixed rules</td></tr>
+<tr><td>02</td><td>Unit tests</td><td>Deterministic</td></tr>
+<tr><td>03</td><td>Mutation testing</td><td>Which tests don't catch real failures</td></tr>
+<tr><td>04</td><td>E2E tests</td><td>curl + Playwright</td></tr>
+<tr><td>05</td><td>Agent review</td><td><code>/verify</code> + <code>/adversarial-review</code></td></tr>
+<tr><td>06</td><td>Human decision</td><td>Design and risk</td></tr>
+</table></div>
+<div class="card"><h3>Gates</h3>
+<p style="margin:0 0 6px"><b>Before the commit:</b> (1) mandatory, thorough tests, unit and E2E for API and UI; (2) <code>/adversarial-review</code> with a different subagent, focused on security, quality, and compliance, with mutation tests; (3) OpenSpec's <code>/verify</code>: completeness (all tasks, which can be 60 or 200), functional coherence, and technical correctness.</p>
+<p style="margin:0 0 6px"><b>After the commit, in CI:</b> library vulnerability scanning (Ruby and JavaScript), linters, and the full test suite to check that nothing broke.</p>
+<p class="mute" style="font-size:13px;margin:0"><b>Blocks:</b> any CRITICAL from <code>/verify</code>, and completing a task includes its tests having passed with no errors. <b>Can pass:</b> warnings and suggestions.</p></div>
+</div>
+<p class="mute" style="font-size:13px">Rationale for bringing testing to the start: the Capers Jones curve (<i>Applied Software Measurement</i>). 85% of defects are introduced while coding, and fixing them costs 1× while coding, 4× in unit testing, 10× in functional testing, 40× in system testing, and 640× in production. The final test report is “for the agent, not for you”: it's only read when something fails, but it isn't deleted.</p>
+
+<h2>The demo, in numbers</h2>
+<div class="card"><table>
+<tr><th>Case</th><th>What happened</th></tr>
+<tr><td><b>PER-10 · highlights and comments</b> (Claude cloud agent)</td><td>Prototype built with Lovable on the design system, turned into a story with <code>enrich-us</code>. 74 tasks; 73 done before review. The adversarial review failed 5 times (the first for a styling Major) and passed on the sixth. Result: 589 unit tests with no errors, 63 E2E, Brakeman and RuboCop with no issues, API, data model, frontend, and development guide documentation updated, ticket to “In review”. UI identical to the prototype. Failure: the export format, which the story didn't specify and the agent made up</td></tr>
+<tr><td><b>PER-11 · export to Word</b> (Cursor, Grok)</td><td>About 30 minutes in an isolated worktree; 2 adversarial reviews. The library (the Caracal gem) was proposed by <code>enrich-us</code> with its rationale, and decided in the analysis phase. There was a problem in the migration, fixed by hand</td></tr>
+<tr><td><b>Security audit → bugs</b></td><td><code>code-auditing</code> generated the report, <code>enrich-us</code> created a Jira bug per finding with its priority, and <code>/factory jira-bugs</code> resolved the 4 very high priority and the 5 high priority ones</td></tr>
+<tr><td><b>PER-12 · same bug in Cursor and Claude</b></td><td>Grok 4.06 vs. Sonnet 5.5, both at medium effort and with the same context: the fix came out identical line by line; only the test names changed. His conclusion: the harness matters more than the model</td></tr>
+<tr><td><b>Total</b></td><td>About 70 PRs in 48 hours, all launched by him (CTO), plus about 15 improvements to the harness itself</td></tr>
+</table></div>
+
+<h2>What changes in the team</h2>
+<div class="card"><ul>
+<li><b>Sprint:</b> deep planning on Monday, recorded, transcribed, and turned into enriched stories; on Tuesday the tasks run in parallel and by the afternoon almost all are done; Wednesday is review day, and on Thursday you can plan again.</li>
+<li><b>More fluid roles:</b> product can lay out screens with Figma and MCP or prototype in Lovable. QA takes part in the requirements (a “three-way handshake” between product, development, and quality) and moves closer to functional analysis.</li>
+<li><b>The last bottleneck is product:</b> generating enough good requirements and validating them with users and the market.</li>
+</ul></div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li>The repo's skill is the most valuable material in the module: explicit rules, “excuse vs. reality” tables, and “red flags” that close off the agent's easy exits. It's worth reading in full as an example of how to write robust skills.</li>
+<li>Having a different agent do the review reduces conformity bias, but if it uses the same model it shares its blind spots. The reviewer rerunning the tests and doing mutation testing is what really provides independence.</li>
+<li>Stripe (more than 1,300 PRs a week with no human code) is taken as validation based on a newsletter, with no quality or cost data.</li>
+<li>Grok and Sonnet producing the same fix for a one-character bug, with the solution already written in the ticket, shows that the plan was good, not that the model doesn't matter on open-ended tasks.</li>
+<li>On security, the video covers the basics of cloud agents (secrets, restricted network, cost limit). What's missing is what's specific to an unattended factory: who can approve the merge, whether the agent can touch CI, and what happens with prompt injection from Jira tickets written by third parties.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

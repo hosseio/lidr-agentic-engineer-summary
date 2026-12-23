@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ahorro de tokens y Jev — resumen condensado</title>
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/theme.js"></script>
+<link rel="alternate" hreflang="en" href="../en/m6-jev-ahorro-tokens-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
 </head>
 <body>
 <main>
-<nav class="series"><a href="m5-harness-engineering-5-areas-resumen.html">← m5 Las 5 áreas del arnés</a><a href="../index.html">Índice</a><a href="m7-goal-driven-development-resumen.html">m7 Goal-Driven Development →</a></nav>
+<nav class="series"><a href="m5-harness-engineering-5-areas-resumen.html">← m5 Las 5 áreas del arnés</a><a href="../../index.es.html">Índice</a><a href="m7-goal-driven-development-resumen.html">m7 Goal-Driven Development →</a></nav>
 
 <h1>Ahorro de tokens: contexto, modelo por fase y un modelo que solo decide</h1>
 <p class="sub">Vídeo «Triaje de Jira y code review en milisegundos: casos reales con Jev», más la página del módulo y la formación escrita de Jev. Jev es un producto de TypeSafe, no de LIDR.</p>
@@ -45,7 +46,7 @@
 <p class="legend"><span class="src v" style="margin:0">vídeo / material</span> lo dice el vídeo o el material escrito del módulo · <span class="src c" style="margin:0">crítica</span> aportación propia</p>
 
 <h2>Las 4 claves del módulo</h2>
-<figure><a href="assets/img/m6-4-claves-ahorro-tokens.webp"><img src="assets/img/m6-4-claves-ahorro-tokens.webp" alt="Cómo ahorrar hasta un 60% de tokens: las 4 claves"></a></figure>
+<figure><a href="../assets/img/m6-4-claves-ahorro-tokens.webp"><img src="../assets/img/m6-4-claves-ahorro-tokens.webp" alt="Cómo ahorrar hasta un 60% de tokens: las 4 claves"></a></figure>
 <div class="grid g2">
 <div class="card"><span class="tag t-acc">1</span><h3>Contexto documentado en el repo</h3>Seis bloques: stack, arquitectura, convenciones, tests, restricciones y comandos. Estructura: <code>CLAUDE.md</code> corto que apunta a <code>/docs/{arquitectura.md, convenciones.md, tests.md, decisiones/}</code>. Como extra, un grafo de código para no leer ficheros a ciegas: CodeGraph (MIT, local), GitNexus (17 herramientas MCP; su licencia no permite uso comercial) o Graphify (multimodal). Con menos de unos 20 ficheros no compensa.</div>
 <div class="card"><span class="tag t-blue">2</span><h3>Modelo por fase</h3>Entre un modelo medio y uno de frontera hay 10–20× de diferencia de precio por token, y el ahorro está en planificar bien. Para enrutar de forma automática hay tres niveles: el editor (Cursor Auto, Copilot Auto; en Cursor el ahorro se lo queda la herramienta), pasarelas (OpenRouter, LiteLLM) y <code>jev-model-router</code> para Claude Code. Este último es nuevo, y el propio material cita una medición que duda de que abarate.</div>

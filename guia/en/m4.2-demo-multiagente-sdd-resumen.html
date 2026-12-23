@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-agent SDD demo — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m4.2-demo-multiagente-sdd-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m4.1-demo-openspec-specboot-resumen.html">← m4.1 OpenSpec + Specboot demo</a><a href="../../index.html">Index</a><a href="m5-harness-engineering-5-areas-resumen.html">m5 The 5 areas of the harness →</a></nav>
+
+<h1>Demo 2: multi-agent SDD in production</h1>
+<p class="sub">With custom Claude Code commands, without OpenSpec.</p>
+
+<div class="tldr">
+<b>Thesis:</b> the goal is for quality not to depend on who picks up the task, and to get there <b>no decision is left to the AI</b>. A powerful agent closes every decision with the human and writes a plan so tight that two implementers would do the same thing. A cheaper agent executes it like a recipe, and a third one reviews line by line that it was followed. Code is treated as a by-product of the spec, so any change is made in the contract and never directly in the code.
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li><b>Refine by closing decisions</b> (he calls it <i>decision-closed refinement</i>): the agent reads the code and an architecture document and asks you questions until nothing is left open (new endpoint or reuse the existing one?, what contract on a partial failure?, exact name?, what observable test closes the story?). For each question it proposes an option consistent with what already exists, and you accept or change it<span class="src v">video</span></li>
+<li>Ask for a <b>high-level technical contract</b> and review and negotiate it before the spec is written. It covers scope, what is out of scope, closed decisions, correct and error behavior, and the artifact inventory, <b>including what does not change</b><span class="src v">video</span></li>
+<li>Use the most powerful model to plan and a cheaper one (even a local one) to implement, because implementing comes down to following the recipe<span class="src v">video</span></li>
+<li>Ban ambiguous language in the plan (<i>if needed, if applicable, or, prefer, may be</i>). If something cannot be closed, the agent has to stop and ask before going on<span class="src v">video</span></li>
+<li>Keep an <b>architecture document as shared memory</b> of about 220 lines (layers, where each thing goes, flows and tests) and update it at the end of each feature, so the next agent does not have to read the whole repo<span class="src v">video</span></li>
+<li><b>Make the agent verify itself against something real</b>, with integration, smoke or E2E tests that actually hit the DB or the API, and ask it to keep iterating until they pass<span class="src v">video</span></li>
+<li>Keep a separate verification guide that the agent loads only when it needs it, which tells it what kind of test is required depending on the layer that changes<span class="src v">video</span></li>
+<li>Use separate agents to plan, implement and review, and repeat the implement-review cycle until the reviewer finds nothing (one or two rounds are usually enough)<span class="src v">video</span></li>
+<li>Generate a PR report (<code>write-pr-report</code>) written so that a senior engineer understands what changed<span class="src v">video</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Refining the story in ChatGPT without access to the repo, because you get a story that is “good” in the abstract but does not fit your system<span class="src v">video</span></li>
+<li>Letting the implementer decide the design with instructions like “implement it in this service”, because one will use inheritance and another a different pattern<span class="src v">video</span></li>
+<li>Fixing the code or the spec directly. Changes are made by going back to the high-level contract or to the refinement<span class="src v">video</span></li>
+<li>Using unit tests as the agent's verification, because with everything mocked you do not know whether Redis or the DB really respond<span class="src v">video</span></li>
+<li>Defaulting to E2E for every change. Follow the ladder: unit first, then integration, then E2E and, only if needed, a manual smoke test<span class="src v">video</span></li>
+<li><b>Believing the reviewer validates the design.</b> The speaker himself says it only checks that the spec is met, not whether the code or the design are correct. If the spec is wrong, an obedient implementer and a reviewer that only checks conformance will execute it perfectly. <b>The only design review is the one the human does on the contract</b>, so it should not be done superficially<span class="src c">critique</span></li>
+<li>Banning code changes in every case, because in a hotfix or an incident you will make them. You need a way to carry that change back into the spec and the architecture document<span class="src c">critique</span></li>
+<li>Believing the result is “better than any senior programmer” or that “two programmers would implement it the same way”. That is a goal, not something that holds, and over-specifying takes away the implementer's judgment to notice that the plan is wrong<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video</span> stated by the speaker · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>The cycle and the files</h2>
+<div class="grid g2">
+<div class="card"><h3>Phases</h3>
+<div class="flow" style="flex-direction:column">
+<div class="step"><b>User story</b>Even a CEO's two vague sentences</div>
+<div class="step"><b>Decision-closed refinement</b>Questions with suggestions consistent with the system<span class="gate">→ zero open decisions</span></div>
+<div class="step"><b>High-level technical contract</b>Reviewed by the human. This is where you argue with the AI<span class="gate">→ human approval</span></div>
+<div class="step"><b>Implementation spec</b>File, method, test and order. Checklist with [x]<span class="gate">→ powerful agent</span></div>
+<div class="step"><b>Implementation ↔ review</b>Cheap agent and reviewer agent, in a loop<span class="gate">→ until 0 findings + smoke green</span></div>
+<div class="step"><b>PR report</b>Tests, docs, code, test report and proposal update</div>
+</div></div>
+<div class="card"><h3>What is in the repo (<code>flexo_app_backend</code>)</h3>
+<ul class="res">
+<li><span class="k">skill</span><div><code>.claude/skills/enrich-user-story</code><div class="d">The decision-closed refinement</div></div></li>
+<li><span class="k">skill</span><div><code>.claude/skills/write-pr-report</code><div class="d">Summary of the commits for the PR</div></div></li>
+<li><span class="k">doc</span><div><code>docs/agent_architecture.md</code><div class="d">Shared memory (about 220 lines)</div></div></li>
+<li><span class="k">doc</span><div><code>docs/ai_planning_mode_instructions.md</code><div class="d">Instructions for the planning agent</div></div></li>
+<li><span class="k">doc</span><div><code>docs/agent_verification_guide.md</code><div class="d">Verification ladder and commands</div></div></li>
+<li><span class="k">dir</span><div><code>docs/pr_reports/</code><div class="d">Generated PR reports</div></div></li>
+</ul></div>
+</div>
+
+<h2>Rules shown on screen</h2>
+<div class="grid g2">
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start"><code>ai_planning_mode_instructions.md</code></span>
+<pre class="prompt"><span class="h">High-Level Contract Decision Closure Rule (Mandatory)</span>
+The High-Level Technical Contract must contain only closed, unambiguous decisions.
+
+Forbidden:
+- "if needed"   - "if applicable"   - "or"   - "prefer"   - "may be"
+
+Rules:
+1. Every behavior-affecting aspect must be resolved to a single approach.
+2. If not, ask a blocker question.
+3. Validation must not depend on future decisions.
+4. Ownership must not be ambiguous.
+5. Test requirements must be unconditional.
+6. Naming must be consistent across the contract:
+   - The same component (service, mapper, route, schema) must have a single name.</pre>
+<div class="why">The contract also includes fixed sections: <i>artifact inventory, source of truth, mapping ownership, error and fallback behavior, validation strategy, risks</i>. Also, if the user does not say how to verify the change, the agent cannot continue and has to ask.</div>
+</div>
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start"><code>agent_verification_guide.md</code></span>
+<pre class="prompt"><span class="h">## Verification Strategy</span>
+Prefer this order:
+1. unit tests for local contract/rule changes,
+2. integration tests for multi-layer or repository/API behavior,
+3. end-to-end tests for real routing, real vector DB, real LLM,
+   or final user-visible behavior,
+4. manual smoke/debug commands only when tests are too indirect
+   or when you need to inspect live payloads.
+
+Do not default to E2E for every change.
+Do use E2E when prompt behavior, retrieval classification,
+streaming parity, or vector DB behavior is the real success criterion.
+
+<span class="h">## Quick Map</span>
+### I changed pure logic or parsing
+Use: poetry run pytest -q --no-cov tests/unit</pre>
+<div class="why">It is linked from the architecture document, and the agent reads it only when it has to decide what to verify. It is on-demand loading, the same idea as the layered loading in ICM (Interpretable Context Methodology).</div>
+</div>
+</div>
+
+<h2>m4.1 vs m4.2</h2>
+<div class="card"><table>
+<tr><th></th><th>m4.1 · OpenSpec + Specboot</th><th>m4.2 · Custom commands</th></tr>
+<tr><td>Refinement</td><td><code>/enrich-us</code> fills in the ticket in a single step</td><td>Question by question, with suggestions, until no decisions are left open</td></tr>
+<tr><td>Human checkpoint</td><td>Review the 4 artifacts before <code>/apply</code></td><td>High-level contract before the spec. It is shorter and easier to review</td></tr>
+<tr><td>Agents</td><td>A single one for everything</td><td>Powerful planner, cheap implementer and independent reviewer</td></tr>
+<tr><td>Verification</td><td><code>/verify</code> by the same agent + CodeRabbit review on the PR</td><td>Mandatory integration or smoke test + loop with the reviewer</td></tr>
+<tr><td>Project memory</td><td><code>specs/</code> archived by domain</td><td><code>agent_architecture.md</code> updated with each feature</td></tr>
+<tr><td>Best for</td><td>Teams that want a shared standard from day one</td><td>When the cost of mistakes dominates and you have the judgment to build your own process</td></tr>
+</table></div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li>Three ideas are most worth copying: <b>reviewing a short contract</b> before the long spec is written (it solves the problem of having to review the 1000 lines from <a href="m3.4-detallar-tareas-resumen.html">m3.4</a>), the <b>list of banned words</b> and the <b>verification ladder</b>.</li>
+<li>You can build it as is with Claude Code: subagents with different models to plan, implement and review, skills to refine the story and write the PR report, and documents loaded on demand, linked from <code>CLAUDE.md</code>.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

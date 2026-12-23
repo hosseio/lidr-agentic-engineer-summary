@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Champions — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m2.2-ai-champions-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m2.1-agentic-engineer-resumen.html">← m2.1 Agentic Engineer</a><a href="../../index.html">Index</a><a href="m3.1-context-engineering-resumen.html">m3.1 Context Engineering →</a></nav>
+
+<h1>AI Champions: who keeps the harness alive</h1>
+<p class="sub">The role is developed in the <a href="../recursos/m5/Playbook_De_Developer_a_AI_Champion_-_Harness_Engineering.pdf">Playbook</a> (<a href="m5-harness-engineering-5-areas-resumen.html">m5</a>).</p>
+
+<div class="tldr">
+<b>Gist:</b> AI adoption is not driven by the CTO or by a lone enthusiast. It is driven by a top-down strategy together with <b>AI Champions</b> inside each team, who are identified, have time and are trained. Their work is a cycle: measure, collect what works and what fails, bring it into the context and the specs, and distribute it.
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Give them real time: on average 3–4 hours a week per champion, to pull metrics, unblock those who are falling behind, redo the contexts every sprint and coordinate with the others<span class="src v">video</span></li>
+<li>Feed the context from outside the agent: retrospectives, a Slack channel per project (“this worked for me”, “it doesn't get this quite right”) and the recurring patterns seen in code reviews. That is what AI cannot improve on its own<span class="src v">video</span></li>
+<li>Coordinate the champions with each other: their own channel and a meeting of about 40 minutes per sprint where the CLAUDE.md is opened and they decide what gets added<span class="src v">video</span></li>
+<li>Distribute in two ways. Technical: changes go to the repo and people pull. Communication: a short changelog with the same message across all teams and, if needed, a Loom video showing how to use it<span class="src v">video</span></li>
+<li>Cross objective metrics (time saved, quality, business goals met) with human feedback from retros and channels before deciding what to change<span class="src v">video</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Treating it as something vague done in spare time: if nobody is on top of it, it doesn't happen<span class="src v">video</span></li>
+<li>Repeating the Confluence story: documentation written at the start of the project that nobody touches again<span class="src v">video</span></li>
+<li>Each team learning on its own without sharing it. With ten teams sharing, the learning multiplies<span class="src v">video</span></li>
+<li>Adding everything that gets discussed to the context. Each new rule costs tokens in every session and can contradict another one, so that meeting also has to decide what gets removed<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video</span> stated in the video · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>Example: a command for learning</h2>
+<div class="card">
+<p>A learning command that explains the architecture using the project itself (“what is DDD and how is it applied here?”, “where do we use Factory?”, “show me an antipattern”) and at the end asks 3–4 open questions to check that you understood. It helped juniors most of all, and time to first commit dropped to one week (anecdotal, no starting point). The prompt is not shown.</p>
+</div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Context Engineering — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m3.1-context-engineering-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m2.2-ai-champions-resumen.html">← m2.2 AI Champions</a><a href="../../index.html">Index</a><a href="m3.2-spec-driven-development-resumen.html">m3.2 Spec-Driven Development →</a></nav>
+
+<h1>Context Engineering: team context, written down and versioned</h1>
+<p class="sub">Video “Code like a Senior with AI using Context Engineering”.</p>
+
+<div class="tldr">
+<b>Thesis:</b> what most affects the quality of an agent's output is not the prompt or the model but the <b>context the team has written down and versioned in the repo</b>. If the technical standards and the development cycle (SDLC, Software Development Life Cycle) are documented, the agent stops <i>inferring</i> conventions by reading code and starts <i>following</i> those documents. That gives consistent results across attempts, across tools (Claude, Cursor, Opus, Gemini) and across people, junior or senior.
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Write the standards for each layer (backend, frontend, testing and documentation) and <b>tell the agent where they are</b>, so it always checks the same sources and answers consistently<span class="src v">video</span></li>
+<li>Generate the documents from a template or a fixed outline (one-shot or few-shot), so the agent fills in the structure instead of inventing it<span class="src v">video</span></li>
+<li>Document the SDLC with its phases, roles, deliverables and DoD (Definition of Done), and ask the agent to go through a checklist before calling a task done<span class="src v">video</span></li>
+<li>Apply TDD with a human checkpoint: the agent writes the tests, checks that they fail and only implements once you give the go-ahead<span class="src v">video</span></li>
+<li>Make updating the affected docs a mandatory part of every task, so the context does not go stale<span class="src v">video</span></li>
+<li>Keep the context in the repo, shared by the whole team, and turn repeated flows into commands (<code>/plan-ticket</code>, <code>/develop-ticket</code>) so they do not depend on who writes the prompt<span class="src v">video</span></li>
+<li>Load context by path or on demand (glob-based rules, skills) instead of all at once, so you do not spend the task's context on standards that do not apply<span class="src c">critique</span></li>
+<li>Have CI check coverage, lint and architecture rules, and flag when the docs fall out of date with the code<span class="src c">critique</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Letting the AI infer the standards by reading the code on every prompt, because each attempt will end up with a different style<span class="src v">video</span></li>
+<li>Keeping the context to yourself, because the productivity gain stays with you and never reaches the team<span class="src v">video</span></li>
+<li>Letting the agent jump from the ticket to the code without going through the workflow phases<span class="src v">video</span></li>
+<li>Asking for documentation without giving it a structure, because the AI invents the outline every time<span class="src v">video</span></li>
+<li>Letting juniors work alone with the agent before you have evaluated the quality of what it produces<span class="src v">video</span></li>
+<li>Always loading standards of more than 1000 lines, because they take up the context the task itself needs<span class="src c">critique</span></li>
+<li><b>Accepting AI-generated docs without reviewing them:</b> if the context has a mistake, that mistake repeats in every task that uses it<span class="src c">critique</span></li>
+<li>Trusting the AI to follow written rules that a tool could check automatically<span class="src c">critique</span></li>
+<li>Assuming a junior and a senior will get the same result: LLMs are not deterministic and review is still needed<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video</span> stated by the speaker · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>The recipe: 3 ingredients and 1 golden rule</h2>
+<div class="formula">
+<span class="p">Technical specifications</span><span class="op">+</span>
+<span class="p">Workflow (SDLC)</span><span class="op">+</span>
+<span class="p mute">Specific task</span><span class="op">×</span>
+<span class="p gold">Shared and up to date</span>
+</div>
+<p class="mute" style="font-size:13px;margin-top:8px">The team defines the first two and they change little (“setting up the machine”); the task is the only thing that varies.</p>
+
+<h2>1 · Technical specifications: what must exist</h2>
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">README.md</span><h3>Entry point</h3>
+<ul><li>Architecture, stack and versions</li><li>File structure</li><li>Complete startup instructions: from scratch, backend only or frontend only with the DB already running, and how to load sample data</li><li>How to run the unit and integration tests</li><li>A summary of the DB schema and the API, with links to the full documents</li></ul></div>
+<div class="card"><span class="tag t-acc">data-model.md</span><h3>Data model</h3>
+<ul><li>Each entity or table explained in natural language, with the purpose of each field</li><li>Validation rules and relationships</li><li>A Mermaid entity-relationship diagram at the end</li><li>Useful side effect: the business side can query it with their own assistant without asking the team</li></ul></div>
+<div class="card"><span class="tag t-acc">api-spec.yml</span><h3>OpenAPI contract</h3>
+<ul><li>Generated with a prompt that sets the role, OpenAPI version, output path and rules</li><li>Serves the frontend, third parties and agents equally</li></ul></div>
+<div class="card"><span class="tag t-blue">backend-standards</span><h3>More than 1000 lines</h3>
+<ul><li>ORM, testing framework and tools</li><li>DDD (Domain-Driven Design), SOLID and patterns (Factory, Decorator…)</li><li>API, DB and performance standards</li><li>Security: secrets and <code>.env</code>, input validation, SQL injection, XSS and CORS</li><li>Git workflow: branch names, rebase, PR and merge to main</li><li>Examples of how to do it right and how not to</li></ul></div>
+<div class="card"><span class="tag t-blue">testing-standards</span><h3>Testing as a control</h3>
+<ul><li>Rules for unit tests and anti-patterns to avoid</li><li>Mandatory TDD</li><li>Tests before every commit, and everything green before merging</li><li>At least 90% coverage on new code</li></ul></div>
+<div class="card"><span class="tag t-blue">frontend / documentation-standards</span><h3>Other layers</h3>
+<ul><li>The same approach applies to frontend and mobile</li><li>For documentation: where it lives, how it is written and <b>which code change requires updating each document</b></li></ul></div>
+</div>
+
+<h2>2 · Workflow: the SDLC made explicit</h2>
+<div class="flow">
+<div class="step"><b>Requirement</b>Ticket, PRD or user story<span class="gate">→ step-by-step plan</span></div>
+<div class="step"><b>TDD</b>Write the tests and check that they fail<span class="gate">→ human approval</span></div>
+<div class="step"><b>Implementation</b>Following the standards<span class="gate">→ full suite green</span></div>
+<div class="step"><b>Docs</b>Update the affected technical documents<span class="gate">→ mandatory</span></div>
+<div class="step"><b>QA</b>E2E with Playwright and a report<span class="gate">→ coverage ≥ 90%</span></div>
+<div class="step"><b>Delivery</b>Checklist with code, docs, tests and report<span class="gate">→ product</span></div>
+</div>
+<p class="mute" style="font-size:13px">The key idea is that the agent delivers the same thing a person in that role would deliver and <b>checks it against a checklist</b> before saying it is done.</p>
+
+<h2>3 · Why shared: from individual productivity to team productivity</h2>
+<div class="grid g2">
+<div class="card"><table>
+<tr><th>Benefit</th><th>Why it happens</th></tr>
+<tr><td>Consistency</td><td>With the same sources, the agent answers the same way on every attempt</td></tr>
+<tr><td>Coherence</td><td>The result does not change across people, tools or models</td></tr>
+<tr><td>Prompt independence</td><td>Prompts shrink to “plan the ticket” or “implement step 1”</td></tr>
+<tr><td>Seniority independence</td><td>The whole team uses the same “senior agent” for each area</td></tr>
+</table></div>
+<div class="card"><h3>Signs that it works</h3>
+<ul><li>The agent's reasoning shows it checking <code>testing-standards</code> instead of opening existing tests to infer the style</li><li>With commands like <code>/plan-ticket</code> or <code>/develop-ticket</code>, the prompt no longer varies depending on who writes it</li><li>Once the evaluated quality is good enough, juniors can work alone with the agent</li></ul></div>
+</div>
+
+<h2>Example prompts</h2>
+<p class="mute" style="font-size:13px;margin-top:-4px">The basics (zero-shot, one-shot, few-shot and the parts of a good prompt) are in the module's <a href="../assets/img/m3-guia-prompt-engineering.webp">prompt engineering guide</a>. The <a href="../assets/img/m3-10-prompts-ai-product-engineers.webp">10 templates for devs</a> are a starting point for the meta-prompt (number 3).</p>
+<div class="grid">
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start">1 · Generate the README</span>
+<pre class="prompt">Prepare a readme file in README.md in the root folder covering the following topics:
+- a comprehensive overview of the ATS project, including:
+  - its purpose
+  - folder structure with a simple diagram
+  - technologies
+  - architecture
+  - setup instructions, including backend, frontend, postgresql via docker, and cypress testing suite
+
+Output is in markdown format, and properly formatted and indented. Follow exactly the same
+structure you can find in the example attached</pre>
+<div class="why"><b>Why it works:</b> the “example attached” is the README outline. Given a sample template (one-shot), the agent fills in the sections instead of inventing the structure.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-acc" style="align-self:flex-start">2 · Generate the OpenAPI spec</span>
+<pre class="prompt"><span class="h"># Role</span>
+You are an expert in API documentation with OpenAPI.
+
+<span class="h"># Goal</span>
+Generate the API specification in YAML format using OpenAPI 3.0.0. Include:
+- General information (title, version, description)
+- List of servers
+- Endpoints with methods, parameters, and responses
+- Data schemas used in requests and responses
+
+When done, save the file as 'api-spec.yml' in the 'documentation' folder at the project root
+
+<span class="h"># Documentation rules</span>
+Some good practices when documenting:
+1. Update all documentation in English, keeping it consistent with the existing documentation
+2. Make sure the documentation is properly formatted and follows the established structure
+3. Report which files were modified and a summary of the changes made</pre>
+<div class="why"><b>Structure:</b> first the role, then a goal with a closed scope, then the file and output path, and finally the rules. Rule 3 forces it to report what changed, which lets you check it.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-blue" style="align-self:flex-start">3 · Meta-prompting: let the AI improve your prompt</span>
+<pre class="prompt"><span class="h"># Instructions</span>
+You are an expert in prompt engineering.
+Given the following prompt, rework it using best practices for structure (role, goal...)
+and format to get a precise and thorough result. Stick strictly to the requested goal,
+carefully analyzing what the original prompt asks for
+Follow our testing conventions in <span class="ref">@testing-standards.mdc</span>
+
+<span class="h"># Original prompt:</span>
+Give me unit tests for the feature that updates the candidates of a position,
+analyze it with the JIRA MCP, it's SCRUM-1</pre>
+<div class="why"><b>What the agent returns:</b> a structured prompt with <b>CONSTRAINTS</b> sections (“DO NOT modify existing tests that already work”, “only add missing tests to complete coverage”, “use only the established naming conventions”, “keep Service and Controller tests separate”) and a <b>SUCCESS CRITERION</b> (“90% coverage on <code>updateCandidateStage</code> and <code>updateCandidateStageController</code>”). It combines three things: it links the standard with <code>@</code>, reads the ticket through the Jira MCP and sets a measurable DoD.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-warn" style="align-self:flex-start">4 · Generate a *-standards.mdc · reconstructed, not shown on screen</span>
+<pre class="prompt"><span class="h"># Role</span>
+Act as a team of experts: backend architect, DDD/SOLID specialist,
+security expert, database expert and testing expert.
+
+<span class="h"># Goal</span>
+Analyze this repository and generate backend-standards.mdc following exactly this outline:
+<span class="ref">&lt;paste reference outline&gt;</span>
+
+<span class="h"># Rules</span>
+- Be very thorough on each practice; include "do this / not this" examples from the code itself
+- Document what the code already does; mark anything inconsistent as TODO
+- Include the git workflow, the Definition of Done and the gates (TDD, tests before commit, coverage ≥ 90%)</pre>
+<div class="why">It captures what is explained: the outline as a template, several expert roles and maximum thoroughness.</div>
+</div>
+
+<div class="card pcard"><span class="tag t-ok" style="align-self:flex-start">5 · Day-to-day prompts once the context exists</span>
+<pre class="prompt">Document this task
+Give me the step-by-step plan for the task
+Implement step 1
+Implement step 2
+Give me some unit tests
+/plan-ticket SCRUM-1      /develop-ticket SCRUM-1</pre>
+<div class="why">With good context, prompts are trivial and the quality comes from the standards.</div>
+</div>
+</div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li>The valuable part is treating the docs as <b>the source of truth, versioned alongside the code</b> rather than in Confluence, and writing the DoD for each role, because that is what makes it possible to delegate a process. It does not depend on the tool: it works for <code>CLAUDE.md</code>, <code>.cursor/rules</code> and the like.</li>
+<li>The data model and the OpenAPI contract are the context that carries the most information per token. If you can only do one thing, start there.</li>
+<li>Asking for the context to be “shared and up to date” with nothing to guarantee it is just wishful thinking. For example, CI can fail if the schema changes and <code>data-model.md</code> does not, or the spec can be generated from the code (or the code from the spec).</li>
+<li>It says nothing about context across services: asynchronous contracts (events, AsyncAPI), who owns each contract and how schemas are versioned across repos.</li>
+</ul></div>
+
+<h2>Side note · not in the video</h2>
+<div class="aside">
+<h3>Comparison with ICM (Interpretable Context Methodology)</h3>
+<p><b>What they share:</b> in both, context lives in text files versioned in the repo, and both separate what is stable (what ICM calls the “factory” and the video calls “setting up the machine”) from what changes on each run.</p>
+<p><b>What ICM adds:</b> each stage loads only what its input contract declares (between 2k and 8k tokens, versus about 42k for a single prompt with everything). Each stage is a folder that writes its intermediate results to disk, where they can be reviewed and edited. And it proposes that, if you correct the same output several times, you fix the source that produces it. That is exactly what the video is missing, since it proposes standards of more than 1000 lines that are always loaded.</p>
+<p><b>Why to take it with a grain of salt:</b> there are no controlled experiments (it is 52 self-selected people reporting their experience), it has only been tested with one model family and it is designed for producing content. The authors themselves say it does not fit concurrency or branching, and the SDLC is not a linear sequence of steps. Much of what it proposes is already covered by the <code>CLAUDE.md</code> hierarchy, path-based rules, skills and subagents.</p>
+<p><b>What I take away:</b> from the video, what to document; from ICM, how to load it. Spec-Driven Development (<a href="m3.2-spec-driven-development-resumen.html">m3.2</a>) is the closest thing to its stages.</p>
+<p class="mute" style="font-size:12px">Sources: <a href="https://arxiv.org/abs/2603.16021">arXiv 2603.16021</a> · <a href="https://github.com/RinDig/Interpretable-Context-Methodology">official repo</a></p>
+</div>
+
+</main>
+</body>
+</html>

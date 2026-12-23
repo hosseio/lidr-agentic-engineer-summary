@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness engineering and the future of coding with AI — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m1-harness-engineering-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><span class="off">←</span><a href="../../index.html">Index</a><a href="m2.1-agentic-engineer-resumen.html">m2.1 Agentic Engineer →</a></nav>
+
+<h1>The harness matters more than the model</h1>
+<p class="sub">Video “Claude Code, Cursor and the future of coding with AI” (interview).</p>
+
+<div class="tldr">
+<b>Thesis:</b> today any agent (Claude Code, Cursor, Codex) generates code that works almost every time, so neither the model nor the tool makes the difference. What makes it is the <b>harness</b> (<i>arnés</i> in the course): everything around the model, meaning technical context, conventions, acceptance criteria, workflow, tools, sensors and automated verification. The typical mistake is using the agent to generate code instead of using it to build the system that generates the code. Generating is no longer the problem; the hard part is trusting what gets generated.
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Think of the agent as a model with a harness around it (Mitchell Hashimoto's definition) and put the effort into the harness, which is the part you control<span class="src v">video</span></li>
+<li>Write down explicitly what is implicit knowledge today: stack, architecture decisions, conventions down to the smallest detail, and functional and non-functional acceptance criteria. AI cannot follow what is not written<span class="src v">video</span></li>
+<li>Cover the whole development cycle with the harness (definition, planning, development, verification, reporting and documentation), not just the coding part<span class="src v">video</span></li>
+<li>Make verification automatic and backed by evidence: the agent runs the tests, hits the endpoints and opens the browser before you read a single line. Otherwise the bottleneck just moves to review<span class="src v">video</span></li>
+<li>When the agent fails, fix the harness (docs, spec or skill) rather than just the output, so the mistake does not happen again to anyone on the team<span class="src v">video</span></li>
+<li>Limit PR size so a person or an agent can review them carefully (the OpenAI team in the example did this)<span class="src v">video</span></li>
+<li>One subagent per stage (design, frontend, backend, QA), each with only the MCPs it needs, for security and to save tokens<span class="src v">video</span></li>
+<li>Treat the harness as an internal product, the way a platform team does: it has an owner, versions, communication to the team, and a shared level plus one per project<span class="src v">video</span></li>
+<li>Measure before you believe you are faster: keep a baseline of review time, bugs and time to merge<span class="src v">LIDR report</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Using the agent as Stack Overflow on steroids, explaining every time how you want things done and verifying by hand<span class="src v">video</span></li>
+<li>Thinking that giving everyone licenses is “adopting AI”: without a shared system, everyone works their own way and AI multiplies the mistakes too<span class="src v">video</span></li>
+<li>A harness that only works in the local repo of whoever built it, or that depends on an outside consultant to evolve<span class="src v">video</span></li>
+<li>Expecting it to be ready in two weeks: it is change management that affects roles like QA, not just adopting a tool<span class="src v">video</span></li>
+<li>Trusting your sense of speed: in the METR trial, developers believed they were 20% faster and were actually 19% slower<span class="src v">LIDR report</span></li>
+<li>Taking the figures from customer cases as proof: they come from whoever sells the training, with no published baseline or control group<span class="src c">critique</span></li>
+<li>Believing there will come a point where the harness has covered everything and no mistakes are left: the code, the team and the models change, and the harness is maintained forever, just like tests<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video</span> stated by the interviewee or the module report · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>Concepts</h2>
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">Harness engineering</span><h3>What surrounds the model</h3>Without a harness you have a raw LLM; with a harness you have a system. It includes the guides (context, rules, workflow), the tools and connectors (MCPs), the sensors that detect and explain failures, and the self-verification loop. Its goal is a result that is predictable, traceable and still works six months later, not just today.</div>
+<div class="card"><span class="tag t-blue">Agentic engineer</span><h3>A skill, not a role</h3>The person who designs the harness so it scales to the whole team, whereas a developer who uses AI only speeds up themselves. According to him, it pays 11 to 15% more. He himself sees it as a skill that will end up as standard as knowing how to use an IDE.</div>
+<div class="card"><span class="tag t-ok">SDD in one sentence</span><h3>The best of waterfall in an agile team</h3>An exhaustive, atomic plan before coding, which now takes minutes because AI drafts it. The engineer's time shifts from writing code to planning and reviewing. (<a href="m3.2-spec-driven-development-resumen.html">m3.2</a>)</div>
+</div>
+
+<h2>Questions to assess a team (for managers)</h2>
+<div class="card"><ul>
+<li>Does the feedback loop run on its own, or does someone have to give orders one by one?</li>
+<li>Is the process observable? Do you know what the agents do, when they fail and what context they used?</li>
+<li>Does the workflow validate its own results, with verification adapted to your tests and to the way you report them?</li>
+<li>Does it scale to the rest of the team, or does it only work for whoever built it?</li>
+<li>Is it maintained by the team itself, or does it depend on an expert or a consultant?</li>
+<li>Does it have two levels, a shared one (e.g. 80% minimum coverage) and one specific to each project or stack?</li>
+</ul>
+<p class="mute" style="font-size:13px;margin:10px 0 0">If any answer is “no”, there is no system: there are tricks that each person does their own way.</p></div>
+
+<h2>Cases he cites</h2>
+<div class="card"><table>
+<tr><th>Case</th><th>What he says</th></tr>
+<tr><td>OpenAI</td><td>Three engineers ship a 1-million-line product without writing a single line by hand, using the same models as everyone else. They used per-feature blueprints, their own MCPs and a size limit per PR</td></tr>
+<tr><td>LangChain</td><td>With the same model and changing only the harness (guides, context, sensors and self-verification loop), they gain 14 points on a coding benchmark over real projects</td></tr>
+<tr><td>Insurance client (computer vision)</td><td>+16% speed, −25% change failure rate, −35% lead time and −30% time in code review</td></tr>
+<tr><td>Civitatis (60–70 engineers) and another client</td><td>What stands out is the consistency: the agents behave the same no matter who uses them. The second one started with BMAD, went back to OpenSpec because of too much noise, and customized it</td></tr>
+</table></div>
+
+<h2>The module's data</h2>
+
+<div class="card"><h3><a href="../recursos/m1/Futuro_Devs_2027_datos-LtCU54wU6YdYNnxk6jQWOPXvjOGqWz.pdf">Futuro Devs 2027: the data behind the change</a> <span class="mute" style="font-weight:400;font-size:13px">· LIDR, November 2026 · cross-references seven reports</span></h3>
+<table>
+<tr><th>Data point</th><th>Figure</th><th>Source</th></tr>
+<tr><td>Developers who use AI</td><td>83%</td><td>Stack Overflow 2026</td></tr>
+<tr><td>Trust AI for important decisions</td><td>6.6% (48% trust it if they can easily verify the result)</td><td>Stack Overflow 2026</td></tr>
+<tr><td>Code written by AI</td><td>6% in 2023, 42% in 2026 and 65% expected in 2027</td><td>Sonar 2026</td></tr>
+<tr><td>Do not fully trust AI code, versus those who always review it before committing</td><td>96% versus 48%</td><td>Sonar 2026</td></tr>
+<tr><td>Use AI with personal accounts, outside company control</td><td>35%</td><td>Sonar 2026</td></tr>
+<tr><td>Say AI solutions are “almost right, but not quite”</td><td>66% (45.2% say debugging them takes longer)</td><td>No source on the page; probably Stack Overflow</td></tr>
+<tr><td>More epics per developer, but more review time</td><td>+66% epics and +441.5% in median time in review</td><td>Faros 2026</td></tr>
+<tr><td>Perceived versus measured speed</td><td>Believed they were 20% faster; were 19% slower</td><td>METR 2025 (in 2026 METR warns that its follow-up data is no longer reliable)</td></tr>
+<tr><td>AI amplifies what is already there</td><td>With standards, sustained improvement; without them, pockets of productivity that get lost</td><td>DORA 2025</td></tr>
+<tr><td>Salary of job postings that ask for AI skills</td><td>+28% (about 18,000 USD a year; US only)</td><td>Lightcast</td></tr>
+<tr><td>Training and policies</td><td>Only 16% of Spanish speakers have formal training; only 24% of companies have a policy or approved tools</td><td>Probably Manfred (the report does not attribute it on the page)</td></tr>
+</table>
+<p class="mute" style="font-size:13px;margin:10px 0 0">It closes with three questions: how much of what AI generates do I actually review before committing, and how do I check it? Is my way of working with AI documented? Do I have a baseline to know whether I am really faster?</p></div>
+
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3><a href="../recursos/m1/AI_Engineering_Report_2026_The_Acceleration_Whiplash_Faros-3VVJJ1Bzkzvp02gbyPwJXGKuYs66hS.pdf">Faros · AI Engineering Report 2026 “The Acceleration Whiplash”</a></h3>
+<p class="mute" style="font-size:13px;margin:0 0 8px">March 2026. Two years of telemetry (tasks, IDE, CI/CD, repositories and incidents) from 22,000 developers and more than 4,000 teams. It compares, within each team, the quarters with the lowest and highest AI adoption.</p>
+<p><b>Thesis:</b> AI now writes the code, it does not just help. Throughput goes up, but a system designed for human pace cannot absorb that volume and quality drops in every downstream phase. According to Faros, it is a problem of how code is generated, not of how it is reviewed.</p>
+<ul>
+<li>Acceptance of AI code goes from 20% to 60%. 25% of PRs are already reviewed by an agent.</li>
+<li>Tasks per developer +33.7%, but PRs are 51.3% larger and touch 59.7% more files.</li>
+<li>First review +156.6%, monthly incidents +57.9%, bugs per PR +28.7% and reopened tickets +12.6%.</li>
+<li>Lines deleted versus lines added rise 861%, and work restarts 13.8%.</li>
+</ul>
+<p><b>Recommendations you can apply:</b> a risk-based review policy (human, agent or both) and no PR without a check; a PR size limit for agents; quality controls inside the agent's environment (static analysis, lint, coverage and TDD, with “done” meaning “the tests that act as the spec pass”); and <b>turning every human review comment into a harness rule</b>.</p>
+<p class="n" style="font-size:12.5px;color:var(--warn)">Caveat: Faros sells exactly the solution it recommends. It is correlation without a control group, with huge intervals (incidents per PR between +130% and +350%), metrics not normalized by PR size (the report itself admits this) and inflated rounding in the summary (“5X” for +441.5%).</p></div>
+
+<div class="card"><h3><a href="../recursos/m1/Engineering_2028_-_Damilah_Report-mnRtKmUZI3BSbcbTnG0ArY5FkVQSVo.pdf">CTO Craft × Damilah · Engineering 2028: Leading Human + AI Teams</a></h3>
+<p class="mute" style="font-size:13px;margin:0 0 8px">March 2026. Survey of 89 technical leaders (half of them CTOs) plus 7 interviews. The report itself says it is descriptive and not representative.</p>
+<p><b>Thesis:</b> AI does not shrink headcount, it increases demand. The engineer moves from coding to orchestrating, and the bottleneck becomes verification, trust and governance. Moderate gains are expected, not 10x.</p>
+<ul>
+<li>92% use AI, but only 37% extensively. 68% expect 11 to 50% more productivity by 2028.</li>
+<li>Observed impact: 49% see more speed, but <b>only 8% see better quality</b>.</li>
+<li>88% expect to keep a human in the loop; almost nobody expects full autonomy.</li>
+<li>Main barriers: governance and regulation (51%), people's resistance (49%) and inconsistent adoption (49%).</li>
+<li>QA and testing is the role most expected to shrink (60 of 89 respondents).</li>
+<li>It talks about a “seniority crisis”: many seniors have never written an RFC, and seniority starts being measured by the ability to understand and to communicate.</li>
+</ul>
+<p><b>Recommendations you can apply:</b> invest in requirements definition, in architecture and in reviewing AI output; measure the verification load as well as speed; build trust first on low-risk tasks; and give agents minimal permissions.</p>
+<p class="n" style="font-size:12.5px;color:var(--warn)">Caveat: these are expectations from 89 self-selected executives, not measurements. Damilah sells distributed teams and multi-agent platforms. Some figures in the text do not match its own charts, and it does not define what it means by productivity.</p></div>
+</div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li>The core idea is solid and independent data backs it: Faros shows more volume with more incidents and more review, and DORA shows that AI amplifies what already exists.</li>
+<li>“The model is irrelevant” is contradicted in the interview itself, since he admits that without a harness a better model clearly wins. The fair claim would be that the harness narrows the gap between models and lets you use cheap models (Sonnet or Haiku) for atomic tasks.</li>
+<li>The figures do not match each other: in the interview he says the role pays 11–15% more, and LIDR's own report cites +28% (US postings). Both are rough indications.</li>
+<li>The Faros data is not as clean as the course cites it either: it is correlation without a control group and with very wide intervals, and it is published by whoever sells the solution. Even so, the direction is consistent with DORA and with the Damilah survey (only 8% see better quality), and that is what gives the argument weight.</li>
+<li>Missing is what the harness costs: maintaining it, versioning it and who is accountable when the output gets worse. He treats it as an internal product, but without its own budget or metrics.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

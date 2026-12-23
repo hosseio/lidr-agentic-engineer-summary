@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harness Engineering: the 5 key areas — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m5-harness-engineering-5-areas-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m4.2-demo-multiagente-sdd-resumen.html">← m4.2 Multi-agent demo</a><a href="../../index.html">Index</a><a href="m6-jev-ahorro-tokens-resumen.html">m6 Jev and token savings →</a></nav>
+
+<h1>The 5 areas of a harness</h1>
+
+<div class="tldr">
+<b>Definition:</b> harness engineering is designing and implementing the interaction loop between a developer and a coding agent to maximize the quality, speed, and reliability of the software. A harness doesn't have to be complex, but it has to cover five areas: <b>instructions, tools, environment, state, and feedback</b>. The fifth is what makes the harness improve with use: every failure turns into a change in one of the other four.
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Put the technical context inside the repo (standards, development and setup guide, data model, full API) so the code is the source of truth. Use MCPs only for what doesn't fit there or isn't worth bringing in (Jira, Confluence, Notion)<span class="src v">video</span></li>
+<li>Let the agent bring up the whole environment locally: clear dependencies and versions, services, database, and instructions to run the tests. Without this it can't work autonomously<span class="src v">video</span></li>
+<li>Persist the task state in a file (TASKS.md) and in commits, so it can be resumed if the session drops, if another agent picks it up, or if it's split across several<span class="src v">video</span></li>
+<li>Verify with what the team already uses: lint, build, unit tests, e2e with Playwright or Cypress, and Postman collections for the API. Only if it passes does it go to the commit and the PR<span class="src v">video</span></li>
+<li>Use every failure to improve the harness: change instructions, add tools or remove ones that don't help, fix the environment configuration if the agent couldn't bring it up<span class="src v">video</span></li>
+<li>Turn everything repeatable into a skill (preparing the commit, auditing the code when done) and use scripts when you need something deterministic<span class="src v">video</span></li>
+<li>Let the AI update the documentation on your behalf and just review the change. That keeps the source of truth alive<span class="src v">video</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Letting the agent explore the code freely on every task: each time it reads different files and the result changes depending on who runs it and on what day<span class="src v">video</span></li>
+<li>Documentation in a source separate from the code: it goes stale because nobody updates it<span class="src v">video</span></li>
+<li>Jumping to automated loops before having the basics<span class="src v">video</span></li>
+<li>Considering the work done when the agent says it's done, without anything checking it. It's like serving the dish without the chef tasting it<span class="src v">video</span></li>
+<li>Giving the agent every available tool and MCP. In the Vercel case the Playbook cites, removing 80% of the tools raised the success rate<span class="src c">Playbook</span></li>
+<li>Forgetting that “tools” are also permissions: shell, files, and MCPs with write access are the harness's risk surface, and the video doesn't cover it<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video</span> stated in the video · <span class="src c" style="margin:0">Playbook / critique</span> from the module resource or my own take</p>
+
+<h2>The five areas</h2>
+<figure><img src="../assets/img/m5-arnes-cocina.jpg" alt="Kitchen analogy: recipes, knives, stoves, prep table, and the pass"><figcaption>The video's analogy: you have robots instead of cooks and, if you give them nothing, they don't even know where the knives are.</figcaption></figure>
+<div class="card"><table>
+<tr><th>Area</th><th>In the kitchen</th><th>In the repo</th><th>What for</th></tr>
+<tr><td><b>1. Instructions</b></td><td>Recipe book</td><td>CLAUDE.md or AGENTS.md and the project's technical documentation (standards, data model, API)</td><td>Knowing how to do what's asked, the same for everyone</td></tr>
+<tr><td><b>2. Tools</b></td><td>Knives and utensils</td><td>Shell, file access, git, and MCPs</td><td>Being able to act and query external sources</td></tr>
+<tr><td><b>3. Environment</b></td><td>Stoves</td><td>Runtime: dependencies, services, versions; how to bring everything up locally</td><td>So the agent runs and tests, not just writes</td></tr>
+<tr><td><b>4. State</b></td><td>Prep table</td><td>Progress in TASKS.md and commits</td><td>Resuming long tasks and splitting work across agents</td></tr>
+<tr><td><b>5. Feedback</b></td><td>The chef tastes the dish before serving it</td><td>Checking results: tests, lint, build, e2e</td><td>Deciding whether it goes to commit and PR or needs fixing, and improving the harness</td></tr>
+</table></div>
+
+<h2>What a basic harness looks like in the demo</h2>
+<div class="card">
+<ul>
+<li><b><code>docs/</code> folder:</b> <code>base-standards.md</code>, <code>backend-standards.md</code>, <code>frontend-standards.md</code>, <code>development_guide.md</code> (includes how to bring up the environment), <code>data-model.md</code>, <code>api-spec.yml</code>, a documentation guide, and an <code>openspec-tasks-mandatory-steps.md</code>.</li>
+<li><b>Base instructions</b> in CLAUDE.md and AGENTS.md, plus an <code>ai-specs</code> folder and <code>.cursor/</code> with <code>commands</code>, <code>rules</code>, and <code>skills</code>: a commit skill, a code audit skill, and a few agents for specific functions.</li>
+<li><b>OpenSpec flow</b> with <code>tasks.md</code> checked off with <code>[x]</code> and TDD (“write the failing tests, implement until they pass”). The final <code>/opsx-verify</code> checks each requirement and that the reports for each mandatory step exist: unit and database tests, manual test with curl, e2e (marked as not applicable), and updated documentation.</li>
+<li><b>Next step, loops:</b> having the audit run first when you ask for the commit, or a loop that does the whole process from the user story to the commit.</li>
+</ul>
+</div>
+
+<h2>The resource: <a href="../recursos/m5/Playbook_De_Developer_a_AI_Champion_-_Harness_Engineering.pdf">Playbook “De Developer a AI Champion”</a></h2>
+
+<div class="grid g2">
+<div class="card"><h3>Thesis</h3>Using AI no longer sets you apart. The bottleneck has moved from generating code to verifying it. If each developer adopts AI their own way, you get a “whiplash”: more code, but more bugs and incidents. The answer is a shared harness, built and governed by an AI Champion (pp. 7–22).</div>
+<div class="card"><h3>AI Champion vs. Agentic Engineer</h3>The Agentic Engineer builds the system (<a href="m2.1-agentic-engineer-resumen.html">m2.1</a>); the Champion makes it scale across the organization (<a href="m2.2-ai-champions-resumen.html">m2.2</a>). Usually the tech lead. They have four fronts: standardizing the environment, shared methodologies like SDD, the measure → feedback → improve → distribute cycle, and change management (pp. 22–24).</div>
+</div>
+
+<div class="formula" style="margin-top:14px">
+<span class="p">Context</span><span class="op">→</span><span class="p">Harness</span><span class="op">→</span><span class="p">Loop</span>
+</div>
+<p class="mute" style="font-size:13px;margin-top:-6px">The Playbook's pyramid (pp. 27–30): each level needs the one before. The harness designs one execution; the loop decides when and how many times it runs. The document itself says “loop” is an emerging, debated concept.</p>
+
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">Hashimoto</span><h3>Agent = Model + Harness</h3>The harness is everything that isn't the model: context, tools, sandboxes, feedback loops, permissions, and observability (p. 32).</div>
+<div class="card"><span class="tag t-blue">Böckeler (Thoughtworks)</span><h3>Guides and sensors</h3><b>Guides</b>, before running: AGENTS.md, linters, architecture constraints, rules, documentation, scripts. <b>Sensors</b>, after: tests, evals, browser validation, another reviewer LLM, static analysis, logs (pp. 32, 35).</div>
+<div class="card"><span class="tag t-ok">LangChain</span><h3>5 primitives</h3>File system (durable state), code execution, sandbox, memory and search, and context management against <i>context rot</i> (p. 34).</div>
+</div>
+<p class="mute" style="font-size:13px">The video's 5 areas don't appear as such in the Playbook. They're a mix of these three lists: guides map to instructions, sensors to feedback, and state and environment come from the primitives.</p>
+
+<div class="card" style="margin-top:14px"><h3>Context file template (p. 41)</h3>
+<pre class="prompt"># Project context
+Stack: TypeScript + Node.js + PostgreSQL
+Framework: NestJS (domain-driven modules)
+Tests: Jest, minimum coverage 80%
+# Conventions
+- Commits in English, conventional commits
+- No inline comments except for non-obvious logic
+# Constraints
+- Don't modify the schema without a migration
+- Don't install dependencies without approval in a PR</pre>
+</div>
+
+<div class="card" style="margin-top:14px"><h3>Other Playbook ideas you can apply</h3><ul>
+<li>Before switching models, fix the harness (p. 33). Cases it cites: Vercel removed 80% of its tools and went from 80% to 100% success with 37% fewer tokens; LangChain went from 52.8% to 66.5% on Terminal-Bench 2.0 by changing only the harness.</li>
+<li>Separate who builds from who verifies, with subagents (p. 30), as in <a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2</a>.</li>
+<li>Token savings (pp. 40–44): a powerful model to plan and a fast one to execute, static content first in CLAUDE.md to take advantage of the cache (cached tokens cost 10% of the base price), and compressors like rtk, codegraph, or caveman. Covered in <a href="m6-jev-ahorro-tokens-resumen.html">m6</a>.</li>
+<li>Frameworks (pp. 37–38): OpenSpec for existing code; Spec Kit, heavy for small tasks; Superpowers, with strict TDD but no reviewable spec; LIDR's Spec-Boot, with a single source of rules linked to <code>.claude</code>, <code>.cursor</code>, and <code>.codex</code>. Don't set up a constitution for a 20-minute bug.</li>
+<li>Metrics it proposes: adoption, time to merge, variability across PRs, and token consumption as a design symptom (high consumption points to noisy context, too many tools, or an unclear spec).</li>
+</ul></div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li>The most valuable part of the video is its insistence on the local environment: if the agent can't bring up the system and test it, all verification falls to human review.</li>
+<li>Permissions and security are missing: what each tool can touch, isolating credentials, sandboxing, and prompt injection through MCPs. The Playbook names them (p. 32) but doesn't develop them. For a distributed systems team it's the first thing to lock down.</li>
+<li>Observability of the harness itself is missing: knowing what context the agent loaded, which tools it used, and why it failed. Without that, “improving with feedback” is guesswork.</li>
+<li>The Playbook uses Faros's (correlational) data to justify the harness as the remedy, but offers no evidence that a harness reverses that whiplash. The Stripe, OpenAI, Vercel, and LangChain cases have no baseline, no cost, and no revert rate.</li>
+</ul></div>
+
+</main>
+</body>
+</html>

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spec-Driven Development — resumen condensado</title>
-<link rel="stylesheet" href="assets/style.css">
-<script src="assets/theme.js"></script>
+<link rel="alternate" hreflang="en" href="../en/m3.2-spec-driven-development-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
 </head>
 <body>
 <main>
-<nav class="series"><a href="m3.1-context-engineering-resumen.html">← m3.1 Context Engineering</a><a href="../index.html">Índice</a><a href="m3.3-elegir-framework-sdd-resumen.html">m3.3 Elegir framework SDD →</a></nav>
+<nav class="series"><a href="m3.1-context-engineering-resumen.html">← m3.1 Context Engineering</a><a href="../../index.es.html">Índice</a><a href="m3.3-elegir-framework-sdd-resumen.html">m3.3 Elegir framework SDD →</a></nav>
 
 <h1>Spec-Driven Development: la especificación como contrato</h1>
 <p class="sub">Vídeo «El contrato obligatorio para programar con IA: Spec-Driven Development».</p>
@@ -53,7 +54,7 @@
 
 <h2>Recurso: del SDLC clásico al automatizado</h2>
 <div class="grid g2">
-<figure><a href="assets/img/m3.2-sdlc-clasico-vs-automatizado.webp"><img src="assets/img/m3.2-sdlc-clasico-vs-automatizado.webp" alt="Del SDLC clásico al SDLC automatizado"></a></figure>
+<figure><a href="../assets/img/m3.2-sdlc-clasico-vs-automatizado.webp"><img src="../assets/img/m3.2-sdlc-clasico-vs-automatizado.webp" alt="Del SDLC clásico al SDLC automatizado"></a></figure>
 <div class="card"><h3>Qué dice la infografía</h3>
 <p>El ciclo de desarrollo (SDLC, Software Development Life Cycle) pasa de 6 fases a 4: <b>análisis y diseño</b>, donde trabaja el humano con la spec; <b>implementación, testing y despliegue</b>, juntos en un solo bloque que hace la IA; <b>testing real y feedback</b>; y <b>entrega y mantenimiento</b>.</p>
 <p><span class="src c" style="margin:0">crítica</span> Al meter el testing en el mismo bloque que la implementación, el autor del código acaba validándose a sí mismo. La verificación tiene que ser independiente: tests que salen de la spec y se escriben antes que el código (el TDD de <a href="m3.1-context-engineering-resumen.html">m3.1</a>), y una revisión humana contra el contrato.</p></div>

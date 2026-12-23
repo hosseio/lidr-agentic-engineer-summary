@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agentic Engineer: the future of developers — condensed summary</title>
+<link rel="alternate" hreflang="es" href="../es/m2.1-agentic-engineer-resumen.html">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/ui.js"></script>
+</head>
+<body>
+<main>
+<nav class="series"><a href="m1-harness-engineering-resumen.html">← m1 Harness engineering</a><a href="../../index.html">Index</a><a href="m2.2-ai-champions-resumen.html">m2.2 AI Champions →</a></nav>
+
+<h1>From copilot to agent: what an Agentic Engineer does</h1>
+<p class="sub">Video “Agentic Engineer: the future of developers”.</p>
+
+<div class="tldr">
+<b>Gist:</b> with a copilot, AI suggests and you still produce the code. With an agent, AI executes and you define the contract: what has to be achieved, with which technical criteria, what must not break and how to check that it works. Then you review whether the agent met that contract. It is not a matter of seniority, it is a different <b>operating model</b>: the work shifts from writing code to designing, configuring and supervising the system that writes it.
+</div>
+
+<h2>What to do and what to avoid</h2>
+<div class="dd">
+<div class="col do"><h3>Do</h3><ul>
+<li>Write the spec before launching the agents. Without it, each agent improvises from whatever code lands in its context<span class="src v">video</span></li>
+<li>Give each agent a context file with the project's conventions and, above all, with what it is forbidden to touch<span class="src v">video</span></li>
+<li>Decide what each agent can do on its own and what needs your approval. Architecture decisions go through a person; well-defined atomic tasks do not<span class="src v">video</span></li>
+<li>Review against the criteria: the question stops being “is this block well written?” and becomes “did it meet the spec?”<span class="src v">video</span></li>
+<li>Measure the system (decision log, token cost, latency, output quality) and improve it by changing specs and guardrails, not by rewriting the generated code by hand<span class="src v">video</span></li>
+<li>Define the boundaries between agents yourself: tools, permissions, time and model for each one. “If you don't define them, the agents will”<span class="src v">video</span></li>
+<li>Check automatically that the agent did it right, and decide before running what will be checked<span class="src v">video</span></li>
+</ul></div>
+<div class="col dont"><h3>Avoid</h3><ul>
+<li>Every developer going their own way, with no shared specs, no common context and no agreed validation criteria. That is not adoption, it is variability, and you pay for it in unpredictable PRs and lost trust<span class="src v">video</span></li>
+<li>Handing out licenses and saying “try it”: in the case he describes, part of the team used it as a search engine, and review, documentation and deployments were still manual bottlenecks<span class="src v">video</span></li>
+<li>Building a multi-agent architecture because it sounds good. For most tasks one agent, a good spec and good verification are enough; each extra agent adds shared state and points of failure<span class="src c">critique</span></li>
+<li>Reviewing only “at the criteria level” and no longer reading the code. The Faros data in <a href="m1-harness-engineering-resumen.html">m1</a> (more bugs and incidents per PR) says code still needs risk-based review<span class="src c">critique</span></li>
+</ul></div>
+</div>
+<p class="legend"><span class="src v" style="margin:0">video</span> stated in the video · <span class="src c" style="margin:0">critique</span> my own take</p>
+
+<h2>What it is and what it is not</h2>
+<div class="grid g3">
+<div class="card"><span class="tag t-acc">Agentic Engineer</span><h3>The person</h3>The developer who designs, coordinates and supervises systems where several agents work autonomously. They do not write every line: they define the architecture, how the agents interact and which criteria each one must meet.</div>
+<div class="card"><span class="tag t-blue">Agent</span><h3>The software</h3>The system that perceives, decides and executes.</div>
+<div class="card"><span class="tag t-warn">AI Engineer</span><h3>A different role</h3>Builds products whose core is AI: chatbots, RAG pipelines, recommenders. The Agentic Engineer uses agents inside the development workflow. They are complementary.</div>
+</div>
+<p class="mute" style="font-size:13px">Karpathy quote used as the framing: <i>vibe coding</i> raises the floor (anyone builds software by describing it) and <i>agentic engineering</i> raises the ceiling (it keeps professional quality when agents write the code).</p>
+
+<h2>The responsibilities that replace writing code</h2>
+<div class="card"><ol>
+<li><b>Design the agent architecture:</b> which agents exist, how they communicate, what state they share and what constraints each one has (tools, permissions, time, task complexity, model). That way, if something fails, you know which agent it is in.</li>
+<li><b>Write the spec</b> (<a href="m3.2-spec-driven-development-resumen.html">m3.2</a>).</li>
+<li><b>Configure each agent's context</b> (<a href="m3.1-context-engineering-resumen.html">m3.1</a>).</li>
+<li><b>Set up guardrails.</b></li>
+<li><b>Review the output against the criteria.</b></li>
+</ol>
+<p class="mute" style="font-size:13px;margin:0">Plus a cross-cutting one: measure and improve the system. The details of 2–5 are under Do.</p></div>
+
+<h2>The four skills it calls for</h2>
+<div class="grid g2">
+<div class="card"><h3>1. Spec-Driven Development</h3>Contracts that any agent can follow without inventing edge cases or generating code that has to be redone.</div>
+<div class="card"><h3>2. Context engineering</h3>What goes into each agent's context, how it is updated at team level as the product evolves, and what is discarded so it does not degrade, however large the window.</div>
+<div class="card"><h3>3. Multi-agent system design</h3>Modules, contracts between agents, and coordination and permission constraints.</div>
+<div class="card"><h3>4. Validation and observability</h3>Knowing what to ask each agent for and how to check automatically that it did it right.</div>
+</div>
+
+<h2>Data he cites</h2>
+<div class="card"><table>
+<tr><th>Data point</th><th>Source</th></tr>
+<tr><td>Mentions of agentic AI skills in job postings grow more than 280% in one year (about 90,000 postings). This is the US market.</td><td>Stanford AI Index</td></tr>
+<tr><td>47% of more than 1,000 developers vote “reviewing and validating AI-generated code” as the most important skill of the coming years</td><td>Sonar</td></tr>
+<tr><td>Only 18% of companies have a governance framework for AI-generated code</td><td>Sonar</td></tr>
+<tr><td>The insurance client from <a href="m1-harness-engineering-resumen.html">m1</a>, with a new data point: 32,000 lines of AI code accepted in 30 days. Afterwards they moved to specialized agents, technical documentation in the repo, queries about ISO certifications, proofs of concept in hours (Claude, Figma, Lovable) and MCPs</td><td>LIDR client</td></tr>
+</table></div>
+
+<h2>Critical reading</h2>
+<div class="card"><ul>
+<li>The +280% is relative growth over an almost-zero base and in a different market. That it “will reach Spain in a few months” is an assumption.</li>
+<li>Sonar's 47% is a plurality among several options, not a consensus. And only 18% having governance does not mean there are 82% of positions waiting: the tech lead may take it on without changing roles.</li>
+<li>Multi-agent, which he lists as the first responsibility, only pays off when you need to separate permissions, context, or the builder from the verifier (<a href="m4.2-demo-multiagente-sdd-resumen.html">m4.2</a>).</li>
+</ul></div>
+
+</main>
+</body>
+</html>
